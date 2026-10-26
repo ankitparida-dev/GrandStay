@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (res.ok) {
                 document.getElementById('detail-title').innerText = hotel.name;
-                document.getElementById('detail-location').innerText = `📍 ${hotel.location}`;
+                document.getElementById('detail-location').innerText = hotel.location;
                 document.getElementById('detail-price').innerText = hotel.price;
                 document.getElementById('main-image').src = hotel.image;
                 document.getElementById('detail-amenities').innerHTML = hotel.amenities.map(a => `<li>${a}</li>`).join('');
