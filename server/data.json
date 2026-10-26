@@ -1,0 +1,79 @@
+{
+  "users": [
+    {
+      "id": "1792831410257",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "password": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+      "activeToken": "7174ca3cc6c0963b1e8a4bd3c7eb6fb6c36cc7ef79ad9ff0544b77bcbb7bd794"
+    },
+    {
+      "id": "1792832605056",
+      "name": "ankit",
+      "email": "ankitparida386@gmail.com",
+      "password": "eaccd2cc36195702ef9d3f8d2ca24ba023bd4c5d430573d66c54cd54a30df6c3",
+      "activeToken": "316a0c68edd36d7f2c52e6a1139cfecfb6de48b9f760252792d7aa015a1b86fb"
+    }
+  ],
+  "hotels": [
+    {
+      "id": "1",
+      "name": "The Azure Grand Hotel",
+      "location": "Bali, Indonesia",
+      "price": 189,
+      "image": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=800&auto=format&fit=crop",
+      "amenities": [
+        "Pool",
+        "Spa",
+        "Free WiFi"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Skyline Residency",
+      "location": "New York, USA",
+      "price": 142,
+      "image": "https://images.unsplash.com/photo-1551882547-ff40c0d13c11?q=80&w=800&auto=format&fit=crop",
+      "amenities": [
+        "Gym",
+        "Restaurant",
+        "Free WiFi"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Coral Bay Resort",
+      "location": "Maldives",
+      "price": 275,
+      "image": "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?q=80&w=800&auto=format&fit=crop",
+      "amenities": [
+        "Pool",
+        "Spa",
+        "Beach Access"
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "id": "1792831967617",
+      "userId": "1792831410257",
+      "hotelId": "1",
+      "checkIn": "2025-05-01",
+      "checkOut": "2025-05-05"
+    },
+    {
+      "id": "1792832130369",
+      "userId": "1792831410257",
+      "hotelId": "1",
+      "checkIn": "2025-05-10",
+      "checkOut": "2025-05-12"
+    },
+    {
+      "id": "1792832655888",
+      "userId": "1792832605056",
+      "hotelId": "1",
+      "checkIn": "2026-12-22",
+      "checkOut": "2026-12-25"
+    }
+  ]
+}
