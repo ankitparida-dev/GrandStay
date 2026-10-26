@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8"><title>GrandStay | Authentication</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav class="navbar">
         <div class="container nav-container">
-            <div class="logo">GrandStay<span class="logo-sub">HOTELS & EVENTS</span></div>
+            <a class="logo" href="index.html" aria-label="GrandStay home">
+                <img src="assets/grandstay-icon.png" alt="">
+                <span class="logo-name">GrandStay</span>
+            </a>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="hotels.html">Hotels</a></li>
@@ -58,6 +62,32 @@
             </div>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <div class="container footer-main">
+            <div class="footer-brand">
+                <a class="logo footer-logo" href="index.html" aria-label="GrandStay home">
+                    <img src="assets/grandstay-icon.png" alt="">
+                    <span class="logo-name">GrandStay</span>
+                </a>
+                <p>Distinctive stays and memorable moments, thoughtfully brought together.</p>
+            </div>
+            <div class="footer-links">
+                <h2>Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="hotels.html">Hotels</a>
+            </div>
+            <div class="footer-links">
+                <h2>Your account</h2>
+                <a href="auth.html">Sign in or create an account</a>
+                <a href="admin.html">Property administration</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span>&copy; 2026 GrandStay. All rights reserved.</span>
+            <span>Stay well. Celebrate beautifully.</span>
+        </div>
+    </footer>
 
     <script src="js/auth.js"></script>
 </body>

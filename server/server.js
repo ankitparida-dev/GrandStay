@@ -2,6 +2,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const logActivity = require('./utils/logger');
 const startCLI = require('./utils/cli'); // Import CLI
 const EventEmitter = require('events');
@@ -21,6 +22,8 @@ app.use((req, res, next) => {
     emitter.emit('requestReceived', req.method, req.url);
     next();
 });
+
+app.use(express.static(path.join(__dirname, '../client')));
 
 emitter.on('requestReceived', (method, url) => {
     // Only log API calls, not static files
