@@ -2,7 +2,6 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const path = require('path');
 const logActivity = require('./utils/logger');
 const startCLI = require('./utils/cli'); // Import CLI
 const EventEmitter = require('events');
@@ -14,16 +13,17 @@ const emitter = new EventEmitter();
 // ==========================================
 // 1. MIDDLEWARE
 // ==========================================
-app.use(cors());
+app.use(cors()); // Allows Live Server (port 5500) to talk to Backend (port 5000)
 app.use(express.json());
 
-// Example of EventEmitter logging every incoming request
+// EventEmitter logging every incoming request
 app.use((req, res, next) => {
     emitter.emit('requestReceived', req.method, req.url);
     next();
 });
 
-app.use(express.static(path.join(__dirname, '../client')));
+// REMOVED: app.use(express.static(...)) 
+// Because we are using VS Code Live Server for the frontend!
 
 emitter.on('requestReceived', (method, url) => {
     // Only log API calls, not static files
