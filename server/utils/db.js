@@ -10,7 +10,24 @@ if (!fs.existsSync(dataPath)) {
     console.log("⚠️ data.json was missing. Created a new empty database.");
 }
 
-const readData = () => JSON.parse(fs.readFileSync(dataPath, 'utf8'));
-const writeData = (data) => fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+const readData = () => {
+    try {
+        return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    } catch (error) {
+        console.error("❌ Error reading data.json:", error.message);
+        return { users: [], hotels: [], bookings: [] }; // Fallback
+    }
+};
+
+const writeData = (data) => {
+    try {
+        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+        console.log("✅ Data successfully saved to data.json");
+    } catch (error) {
+        // This catches the crash! The server will NOT drop the connection.
+        console.error("❌ Failed to write to data.json:", error.message);
+        throw new Error("Database write failed"); 
+    }
+};
 
 module.exports = { readData, writeData };
