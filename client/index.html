@@ -1,94 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8"><title>GrandStay | Home</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="container nav-container">
-            <a class="logo" href="index.html" aria-label="GrandStay home">
-                <img src="assets/grandstay-icon.png" alt="">
-                <span class="logo-name">GrandStay</span>
-            </a>
-            <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="hotels.html">Hotels</a></li>
-                <li><a href="admin.html">Admin</a></li>
-            </ul>
-            <div class="nav-actions">
-                <a href="auth.html" class="login-link">Login</a>
-                <a href="auth.html" class="btn btn-primary">Sign Up</a>
-            </div>
-        </div>
-    </nav>
-
-    <header class="hero">
-        <div class="container hero-content">
-            <h1 class="hero-title">Extraordinary Stays.<br>Unforgettable Events.</h1>
-            <p class="hero-subtitle">Book the perfect hotel for your next getaway or find the ideal venue for your special event — all in one place.</p>
-            <div class="search-bar">
-                <div class="search-input-group">
-                    <label>Where do you want to stay?</label>
-                    <input type="text" placeholder="City, hotel or destination">
-                </div>
-                <div class="search-input-group border-left">
-                    <label>Check-in - Check-out</label>
-                    <input type="text" placeholder="Apr 26, 2025 - Apr 28, 2025">
-                </div>
-                <button class="btn btn-primary" id="search-btn" style="padding: 15px 30px;">Search</button>
-            </div>
-        </div>
-    </header>
-
-    <main class="container">
-        <section class="section">
-            <div class="section-header">
-                <h2 class="section-title">Find Your Perfect Stay</h2>
-                <a href="hotels.html" class="view-all">View All Hotels &rarr;</a>
-            </div>
-            <div id="featured-hotels" class="grid-3"></div>
-        </section>
-        <section class="section">
-            <div class="section-header">
-                <h2 class="section-title">Plan Your Special Moments</h2>
-                <a href="#" class="view-all">View All Events &rarr;</a>
-            </div>
-            <div id="featured-events" class="grid-3"></div>
-        </section>
-    </main>
-
-    <footer class="site-footer">
-        <div class="container footer-main">
-            <div class="footer-brand">
-                <a class="logo footer-logo" href="index.html" aria-label="GrandStay home">
-                    <img src="assets/grandstay-icon.png" alt="">
-                    <span class="logo-name">GrandStay</span>
-                </a>
-                <p>Distinctive stays and memorable moments, thoughtfully brought together.</p>
-            </div>
-            <div class="footer-links">
-                <h2>Explore</h2>
-                <a href="index.html">Home</a>
-                <a href="hotels.html">Hotels</a>
-            </div>
-            <div class="footer-links">
-                <h2>Your account</h2>
-                <a href="auth.html">Sign in or create an account</a>
-                <a href="admin.html">Property administration</a>
-            </div>
-        </div>
-        <div class="container footer-bottom">
-            <span>&copy; 2026 GrandStay. All rights reserved.</span>
-            <span>Stay well. Celebrate beautifully.</span>
-        </div>
-    </footer>
-
-    <script src="js/mockData.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>client</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
