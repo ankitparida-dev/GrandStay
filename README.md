@@ -1,0 +1,120 @@
+# GrandStay
+
+GrandStay is a hotel discovery and booking web application with a polished, responsive interface. Guests can explore stays, search by destination, create an account, and request a reservation. The project includes a React single-page application and an Express API.
+
+## Features
+
+- Browse featured stays and view hotel details.
+- Search hotels by name or destination and filter by nightly price.
+- Create an account and sign in.
+- Submit a booking request for a selected hotel and dates.
+- Navigate between Home, Hotels, Events, About, and Contact sections.
+- Use the responsive navigation and search on mobile and desktop.
+- View sample event listings and contact the event team by email.
+
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Vite, React Router, Axios |
+| Styling | Tailwind CSS 4 |
+| Backend | Node.js, Express 5 |
+| Data storage | Local JSON file (`server/data.json`) |
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- npm
+
+## Getting started
+
+Clone the repository and install dependencies for both applications:
+
+```bash
+git clone <repository-url>
+cd GrandStay
+
+cd server
+npm install
+
+cd ../client
+npm install
+```
+
+### Start the API
+
+In one terminal:
+
+```bash
+cd server
+npm run dev
+```
+
+The API starts at `http://localhost:5000`. The development server also provides an interactive admin CLI; type `help` in its terminal to see the available commands.
+
+### Start the web app
+
+In a second terminal:
+
+```bash
+cd client
+npm run dev
+```
+
+Open the URL printed by Vite (by default, `http://localhost:5173`). The Vite development server proxies `/api` requests to the API at `http://localhost:5000`.
+
+## Available scripts
+
+### Client (`client/`)
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create a production build in `client/dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+
+### Server (`server/`)
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the API with Nodemon |
+| `npm start` | Start the API with Node.js |
+
+## API overview
+
+The API is available at `http://localhost:5000`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/hotels` | List available hotels |
+| `GET` | `/api/hotels/:id` | Get a hotel by ID |
+| `POST` | `/api/auth/register` | Register a user |
+| `POST` | `/api/auth/login` | Sign in and receive an access token |
+| `POST` | `/api/auth/logout` | Log out a user |
+| `POST` | `/api/bookings` | Create a booking (requires an access token) |
+
+The booking endpoint expects a JSON body containing `hotelId`, `checkIn`, and `checkOut`. Authenticated requests use the `Authorization: Bearer <token>` header.
+
+## Project structure
+
+```text
+GrandStay/
+├── client/                 # React and Vite frontend
+│   └── src/
+│       ├── components/     # Shared UI components
+│       ├── context/        # Authentication state
+│       └── pages/          # Home, hotels, details, auth, admin
+└── server/                 # Express API
+    ├── controllers/        # Request handlers
+    ├── middleware/         # Authentication middleware
+    ├── routes/             # API routes
+    ├── utils/               # JSON storage and utilities
+    └── data.json           # Local application data
+```
+
+## Data and deployment notes
+
+The current backend stores hotel, user, and booking data in `server/data.json`. This file is intended for local development and demonstration; it is not a substitute for a production database. Back up or reset it carefully when working locally.
+
+Before deploying for real users, replace file-based storage with a database, use a dedicated password-hashing algorithm such as Argon2 or bcrypt, secure and expire sessions, validate request data, and configure production CORS and secrets appropriately. Do not commit credentials or environment files.
