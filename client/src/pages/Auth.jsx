@@ -1,10 +1,11 @@
 import { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 
 const Auth = () => {
-    const [isLogin, setIsLogin] = useState(true);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const isLogin = searchParams.get('mode') !== 'register';
     const [formData, setFormData] = useState({ name: '', email: '', password: '' });
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ const Auth = () => {
                 navigate('/');
             } else {
                 alert("Account created! Please login.");
-                setIsLogin(true);
+                setSearchParams({});
             }
         } catch (err) {
             alert(err.response?.data?.message || "Error occurred");
@@ -62,7 +63,7 @@ const Auth = () => {
 
                 <p className="text-center mt-8 text-sm text-gray-400">
                     {isLogin ? "Don't have an account? " : "Already have an account? "}
-                    <button onClick={() => setIsLogin(!isLogin)} className="text-gold font-bold hover:text-yellow-500 transition-colors ml-1">
+                    <button onClick={() => setSearchParams(isLogin ? { mode: 'register' } : {})} className="text-gold font-bold hover:text-yellow-500 transition-colors ml-1">
                         {isLogin ? 'Sign Up' : 'Login'}
                     </button>
                 </p>
