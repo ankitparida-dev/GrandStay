@@ -5,16 +5,21 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
+    const [loading, setLoading] = useState(true);
 
+    // Check localStorage on initial load to keep user logged in
     useEffect(() => {
         const storedToken = localStorage.getItem('token');
         const storedUser = localStorage.getItem('user');
+
         if (storedToken && storedUser) {
             setToken(storedToken);
             setUser(JSON.parse(storedUser));
         }
+        setLoading(false);
     }, []);
 
+    // Login function to be called from Auth.jsx
     const login = (userData, userToken) => {
         setUser(userData);
         setToken(userToken);
@@ -22,6 +27,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(userData));
     };
 
+    // Logout function to be called from Navbar.jsx
     const logout = () => {
         setUser(null);
         setToken(null);
@@ -29,9 +35,10 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('user');
     };
 
+    // We pass 'loading' so React doesn't flash the "Login" button before checking localStorage
     return (
-        <AuthContext.Provider value={{ user, token, login, logout }}>
-            {children}
+        <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+            {!loading && children}
         </AuthContext.Provider>
     );
 };
