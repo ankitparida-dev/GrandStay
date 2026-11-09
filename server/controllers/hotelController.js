@@ -1,13 +1,50 @@
-const { readData } = require('../utils/db');
+const Hotel = require('../models/Hotel');
 
-exports.getAllHotels = (req, res) => {
-    const data = readData();
-    res.status(200).json(data.hotels);
+exports.getAllHotels = async (req, res) => {
+    try {
+        // 1. Get query parameters from the URL
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 6;
+        const search = req.query.search || '';
+
+        // 2. Build the search query (Case-insensitive regex)
+        let query = {};
+        if (search) {
+            query = {
+                $or: [
+                    { name: { $regex: search, $options: 'i' } },
+                    { location: { $regex: search, $options: 'i' } }
+                ]
+            };
+        }
+
+        // 3. Calculate how many documents to skip
+        const skip = (page - 1) * limit;
+
+        // 4. Fetch hotels and total count in parallel
+        const [hotels, total] = await Promise.all([
+            Hotel.find(query).skip(skip).limit(limit),
+            Hotel.countDocuments(query)
+        ]);
+
+        // 5. Send the paginated response
+        res.status(200).json({
+            hotels,
+            totalPages: Math.ceil(total / limit) || 1,
+            currentPage: page,
+            totalHotels: total
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching hotels", error: error.message });
+    }
 };
 
-exports.getHotelById = (req, res) => {
-    const data = readData();
-    const hotel = data.hotels.find(h => h.id === req.params.id);
-    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
-    res.status(200).json(hotel);
+exports.getHotelById = async (req, res) => {
+    try {
+        const hotel = await Hotel.findById(req.params.id);
+        if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+        res.status(200).json(hotel);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching hotel", error: error.message });
+    }
 };
