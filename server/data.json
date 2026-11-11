@@ -6,6 +6,13 @@
       "email": "ankitparida386@gmail.com",
       "password": "eaccd2cc36195702ef9d3f8d2ca24ba023bd4c5d430573d66c54cd54a30df6c3",
       "activeToken": "f4ed9f6ca87238c48cfd4ac1f81294663c48323c8cca843a9ff8202fe714f583"
+    },
+    {
+      "id": "1794381977224",
+      "name": "Rajat",
+      "email": "abc@gmail.com",
+      "password": "a2acfac793fcfd3ced6506d76fabfcaea56fcb07d59a173663f003b85465a18f",
+      "activeToken": "4ec067e4a6c63471dd5a6050253f846972731e0b22b89b7eb1230c89ab6c403c"
     }
   ],
   "hotels": [

@@ -2,6 +2,23 @@ const fs = require('fs');
 const path = require('path');
 const { readData, writeData } = require('../utils/db');
 
+exports.getMyBookings = (req, res) => {
+    try {
+        const data = readData();
+        const bookings = data.bookings
+            .filter(booking => booking.userId === req.user.id)
+            .map(booking => ({
+                ...booking,
+                hotel: data.hotels.find(hotel => hotel.id === booking.hotelId) || null,
+            }));
+
+        return res.status(200).json({ bookings });
+    } catch (error) {
+        console.error('Error fetching bookings:', error);
+        return res.status(500).json({ message: 'Unable to load bookings.' });
+    }
+};
+
 exports.createBooking = (req, res) => {
     try {
         const { hotelId, checkIn, checkOut } = req.body;

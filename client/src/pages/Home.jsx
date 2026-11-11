@@ -1,237 +1,290 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
+const heroImages = import.meta.glob(
+    '../assets/hero-slide-*.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+);
+
+const heroSlidesCopy = [
+    {
+        eyebrow: 'A MORE PERSONAL WAY TO GET AWAY',
+        title: ['Somewhere', 'wonderful awaits.'],
+        intro: 'Find the stay that feels like you. Thoughtful hotels, memorable moments, and a little more room to breathe.',
+        caption: 'YOUR NEXT CHAPTER STARTS HERE',
+    },
+    {
+        eyebrow: 'TAKE THE SCENIC ROUTE',
+        title: ['A slower', 'kind of escape.'],
+        intro: 'Trade the everyday for somewhere peaceful, with thoughtful details and time to truly unwind.',
+        caption: 'A LITTLE MORE ROOM TO BREATHE',
+    },
+    {
+        eyebrow: 'FIND YOUR OWN LITTLE PARADISE',
+        title: ['Make room', 'for wonder.'],
+        intro: 'From sunlit coastlines to tucked-away hideaways, your next favorite place is waiting to be found.',
+        caption: 'GO A LITTLE FURTHER',
+    },
+    {
+        eyebrow: 'YOUR NEXT CHAPTER STARTS HERE',
+        title: ['The best days', 'begin somewhere.'],
+        intro: 'Make new memories in a stay that feels like it was made just for you.',
+        caption: 'STAY FOR THE MOMENTS',
+    },
+];
+
+const heroSlides = Object.entries(heroImages)
+    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
+    .slice(0, heroSlidesCopy.length)
+    .map(([path, image], index) => ({
+        ...heroSlidesCopy[index],
+        image,
+        key: path,
+    }));
+
+const fallbackHeroBackground = Object.values(import.meta.glob(
+    '../assets/hero-background.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+))[0];
+
+const displayedHeroSlides = heroSlides.length > 0
+    ? heroSlides
+    : [{
+        ...heroSlidesCopy[0],
+        image: fallbackHeroBackground,
+        key: 'hero-background',
+    }];
+
+const benefits = [
+    { number: '01', title: 'Considered stays', detail: 'Handpicked places worth the journey.' },
+    { number: '02', title: 'Clear, honest pricing', detail: 'The price you see is the price you pay.' },
+    { number: '03', title: 'Here when you need us', detail: 'Real help, whenever your plans change.' },
+];
+
+const events = [
+    {
+        title: 'A day made for two',
+        type: 'WEDDINGS & CELEBRATIONS',
+        location: 'Bali, Indonesia',
+        image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000&auto=format&fit=crop',
+        alt: 'An elegant wedding reception beneath a canopy',
+    },
+    {
+        title: 'Room for big ideas',
+        type: 'MEETINGS & GATHERINGS',
+        location: 'New York, USA',
+        image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000&auto=format&fit=crop',
+        alt: 'A bright conference space set up for an event',
+    },
+];
+
 const Home = () => {
     const [hotels, setHotels] = useState([]);
-    const [destination, setDestination] = useState('');
-    const navigate = useNavigate();
+    const [loading, setLoading] = useState(true);
+    const [hotelError, setHotelError] = useState('');
+    const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+    const currentHeroSlide = displayedHeroSlides[activeHeroSlide];
 
     useEffect(() => {
-        axios.get('/api/hotels')
-            .then(res => setHotels(res.data.slice(0, 3)))
-            .catch(err => console.error(err));
+        if (
+            displayedHeroSlides.length < 2
+            || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            return undefined;
+        }
+
+        const timer = window.setInterval(() => {
+            setActiveHeroSlide(index => (index + 1) % displayedHeroSlides.length);
+        }, 6000);
+
+        return () => window.clearInterval(timer);
+    }, [activeHeroSlide]);
+
+    const showHeroSlide = direction => {
+        setActiveHeroSlide(index => (
+            (index + direction + displayedHeroSlides.length) % displayedHeroSlides.length
+        ));
+    };
+
+    useEffect(() => {
+        axios.get('/api/hotels?limit=3')
+            .then(res => {
+                const responseHotels = Array.isArray(res.data) ? res.data : res.data?.hotels;
+                if (Array.isArray(responseHotels)) {
+                    setHotels(responseHotels.slice(0, 3));
+                } else {
+                    setHotelError('The hotel service returned an unexpected response.');
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching hotels', err);
+                setHotelError('We couldn’t load stays right now. Please try again in a moment.');
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
-    const searchHotels = (event) => {
-        event.preventDefault();
-        const query = destination.trim();
-        navigate(`/hotels${query ? `?search=${encodeURIComponent(query)}` : ''}`);
-    };
-
-    const browseDestination = (place) => {
-        navigate(`/hotels?search=${encodeURIComponent(place)}`);
-    };
-
     return (
-        <div className="bg-white min-h-screen font-sans">
-            {/* HERO SECTION */}
-            <header className="relative flex min-h-[700px] items-center bg-cover bg-center sm:min-h-[740px]" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')" }}>
-                <div className="absolute inset-0 bg-gradient-to-r from-[#101d18]/85 via-[#101d18]/55 to-[#101d18]/10"></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101d18]/45 via-transparent to-[#101d18]/15"></div>
-                
-                <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-14 pt-16 sm:px-8">
-                    <p className="hero-enter mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-[#e1c28e]">
-                        <span className="h-px w-9 bg-gold"></span> A MORE BEAUTIFUL WAY TO GET AWAY
-                    </p>
-                    <h1 className="hero-enter hero-enter-delay-1 mb-6 max-w-3xl font-serif text-6xl font-medium leading-[0.94] tracking-tight text-white sm:text-7xl lg:text-8xl">
-                        Extraordinary Stays.<br/>Unforgettable Events.
-                    </h1>
-                    <p className="hero-enter hero-enter-delay-2 mb-10 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-                        Book the perfect hotel for your next getaway or find the ideal venue for your special event — all in one place.
-                    </p>
-
-                    <form onSubmit={searchHotels} className="hero-enter hero-enter-delay-3 flex max-w-3xl flex-col gap-3 rounded-2xl border border-white/40 bg-white p-3 shadow-2xl shadow-black/20 transition-shadow duration-300 focus-within:shadow-[0_20px_70px_rgba(0,0,0,0.28)] sm:flex-row sm:items-center sm:rounded-full sm:p-2">
-                        <label className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2">
-                            <svg className="h-5 w-5 shrink-0 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" strokeWidth="1.7" /></svg>
-                            <span className="min-w-0 flex-1">
-                                <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#718078]">Your destination</span>
-                                <input
-                                    type="search"
-                                    value={destination}
-                                    onChange={(event) => setDestination(event.target.value)}
-                                    placeholder="City, hotel or destination"
-                                    className="w-full bg-transparent text-sm text-navy outline-none placeholder:text-gray-400"
-                                />
-                            </span>
-                        </label>
-                        <button type="submit" className="rounded-full bg-gold px-8 py-4 text-sm font-semibold text-[#14251f] transition hover:bg-[#d9ba84] sm:min-w-40">Find your stay <span aria-hidden="true">→</span></button>
-                        <Link to="/#events" className="px-5 py-3 text-center text-sm font-semibold text-navy transition hover:text-gold sm:pr-6">Explore events</Link>
-                    </form>
-
-                    <div className="hero-enter hero-enter-delay-3 mt-5 flex flex-wrap items-center gap-2 text-xs text-white/70">
-                        <span className="mr-1 font-medium">Popular escapes</span>
-                        {['Bali', 'New York', 'Maldives'].map((place) => (
-                            <button
-                                key={place}
-                                type="button"
-                                onClick={() => browseDestination(place)}
-                                className="rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 font-medium text-white/90 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#e1c28e] hover:bg-white/20 hover:text-white"
-                            >
-                                {place}
-                            </button>
+        <div className="home-page">
+            <header className="home-hero">
+                <div
+                    key={currentHeroSlide.key}
+                    className="home-hero__image"
+                    style={{ backgroundImage: currentHeroSlide.image ? `url("${currentHeroSlide.image}")` : undefined }}
+                    aria-hidden="true"
+                />
+                <div className="home-hero__overlay" />
+                <div className="home-hero__content">
+                    <p className="eyebrow home-hero__eyebrow">{currentHeroSlide.eyebrow}</p>
+                    <h1 aria-live="polite">
+                        {currentHeroSlide.title.map((line, index) => (
+                            <span key={line}>{index > 0 && <br />}{line}</span>
                         ))}
-                    </div>
+                    </h1>
+                    <p className="home-hero__intro">{currentHeroSlide.intro}</p>
+                    <Link to="/hotels" className="home-button home-button--light">
+                        Explore our stays <span aria-hidden="true">↗</span>
+                    </Link>
                 </div>
+                <p className="home-hero__caption">{currentHeroSlide.caption}</p>
+                {displayedHeroSlides.length > 1 && (
+                    <div className="home-hero__controls" aria-label="Hero slides">
+                        <button
+                            type="button"
+                            className="home-hero__arrow"
+                            onClick={() => showHeroSlide(-1)}
+                            aria-label="Previous slide"
+                        >
+                            ←
+                        </button>
+                        <div className="home-hero__dots" aria-label="Choose a slide">
+                            {displayedHeroSlides.map((slide, index) => (
+                                <button
+                                    type="button"
+                                    key={slide.key}
+                                    className={`home-hero__dot${index === activeHeroSlide ? ' is-active' : ''}`}
+                                    onClick={() => setActiveHeroSlide(index)}
+                                    aria-label={`Show slide ${index + 1}`}
+                                    aria-current={index === activeHeroSlide ? 'true' : undefined}
+                                />
+                            ))}
+                        </div>
+                        <span className="home-hero__count">
+                            {String(activeHeroSlide + 1).padStart(2, '0')} / {String(displayedHeroSlides.length).padStart(2, '0')}
+                        </span>
+                        <button
+                            type="button"
+                            className="home-hero__arrow"
+                            onClick={() => showHeroSlide(1)}
+                            aria-label="Next slide"
+                        >
+                            →
+                        </button>
+                    </div>
+                )}
             </header>
 
-            {/* TRUST INDICATORS */}
-            <div className="bg-lightGray border-b border-gray-200 py-8">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
-                        <h3 className="text-navy font-semibold text-sm">Best Price Guarantee</h3>
-                        <p className="text-gray-500 text-xs mt-1">Get the best deals, always.</p>
+            <main>
+                <section className="home-search" aria-label="Find a hotel">
+                    <div className="home-search__heading">
+                        <span className="eyebrow">MAKE YOURSELF AT HOME</span>
+                        <h2>Where to next?</h2>
                     </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg></div>
-                        <h3 className="text-navy font-semibold text-sm">Verified Properties & Venues</h3>
-                        <p className="text-gray-500 text-xs mt-1">Trusted. Safe. Premium.</p>
-                    </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></div>
-                        <h3 className="text-navy font-semibold text-sm">24/7 Customer Support</h3>
-                        <p className="text-gray-500 text-xs mt-1">We're here, anytime.</p>
-                    </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg></div>
-                        <h3 className="text-navy font-semibold text-sm">Flexible Booking</h3>
-                        <p className="text-gray-500 text-xs mt-1">Plans for every need.</p>
-                    </div>
-                </div>
-            </div>
+                    <form className="home-search__form" onSubmit={event => event.preventDefault()}>
+                        <label>
+                            <span>DESTINATION</span>
+                            <input type="search" placeholder="City, hotel or destination" />
+                        </label>
+                        <label>
+                            <span>CHECK IN</span>
+                            <input type="date" aria-label="Check-in date" />
+                        </label>
+                        <label>
+                            <span>CHECK OUT</span>
+                            <input type="date" aria-label="Check-out date" />
+                        </label>
+                        <Link to="/hotels" className="home-button home-button--dark">
+                            Find a stay <span aria-hidden="true">→</span>
+                        </Link>
+                    </form>
+                </section>
 
-            {/* CONTENT SPLIT LAYOUT */}
-            <main className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 py-20 sm:px-8 lg:grid-cols-2 lg:gap-12">
-                
-                {/* FEATURED HOTELS */}
-                <section>
-                    <div className="mb-7 flex items-end justify-between gap-4">
-                        <div>
-                            <p className="mb-2 text-[10px] font-bold tracking-[0.22em] text-gold">CURATED FOR YOU</p>
-                            <h2 className="font-serif text-4xl font-medium text-navy">Find Your Perfect Stay</h2>
-                        </div>
-                        <Link to="/hotels" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-navy transition hover:text-gold sm:text-sm">Explore all <span aria-hidden="true">→</span></Link>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {hotels.map(hotel => <HotelCard key={hotel.id} hotel={hotel} />)}
+                <section className="home-benefits" aria-label="The GrandStay difference">
+                    <p className="eyebrow">THE GRANDSTAY DIFFERENCE</p>
+                    <div className="home-benefits__grid">
+                        {benefits.map(benefit => (
+                            <article className="home-benefit" key={benefit.number}>
+                                <span className="home-benefit__number">{benefit.number}</span>
+                                <div>
+                                    <h3>{benefit.title}</h3>
+                                    <p>{benefit.detail}</p>
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 </section>
 
-                {/* UPCOMING EVENTS (Mock Data) */}
-                <section id="events">
-                    <div className="mb-7 flex items-end justify-between gap-4">
+                <section className="home-section home-stays">
+                    <div className="home-section__heading">
                         <div>
-                            <p className="mb-2 text-[10px] font-bold tracking-[0.22em] text-gold">MOMENTS THAT MATTER</p>
-                            <h2 className="font-serif text-4xl font-medium text-navy">Plan Your Special Moments</h2>
+                            <p className="eyebrow">A FEW PLACES TO BEGIN</p>
+                            <h2>Stays worth staying for.</h2>
                         </div>
-                        <a href="mailto:events@grandstay.com?subject=GrandStay%20event%20enquiry" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-navy transition hover:text-gold sm:text-sm">Plan an event <span aria-hidden="true">→</span></a>
+                        <Link to="/hotels" className="home-text-link">
+                            Browse all stays <span aria-hidden="true">↗</span>
+                        </Link>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {/* Event Card 1 */}
-                        <div className="luxury-card overflow-hidden rounded-2xl border border-gray-100 bg-white group">
-                            <div className="relative">
-                                <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800&auto=format&fit=crop" alt="Wedding" className="w-full h-40 object-cover" />
-                                <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-center shadow-sm">
-                                    <span className="block text-[10px] text-gray-500 font-bold uppercase">Apr</span>
-                                    <span className="block text-lg font-bold text-navy leading-none">26</span>
-                                </div>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="font-serif text-lg text-navy font-semibold mb-1">Dream Wedding Expo</h3>
-                                <p className="text-xs text-gray-500 mb-3">📍 Bali, Indonesia</p>
-                                <p className="text-xs text-gray-400 mb-4">Wedding</p>
-                                <div className="flex justify-between items-center border-t pt-3">
-                                    <div className="text-xs text-gray-500">From <span className="text-base font-bold text-navy">$2,500</span></div>
-                                    <a href="mailto:events@grandstay.com?subject=Dream%20Wedding%20Expo%20enquiry" className="rounded-full border border-gray-200 px-4 py-2 text-xs font-semibold text-navy transition hover:border-gold hover:bg-gold hover:text-white">Enquire</a>
-                                </div>
-                            </div>
+
+                    {loading ? (
+                        <p className="home-message" role="status">Finding a few lovely places…</p>
+                    ) : hotelError ? (
+                        <p className="home-message" role="alert">{hotelError}</p>
+                    ) : hotels.length === 0 ? (
+                        <p className="home-message">
+                            No stays to show just yet. Please check back soon.
+                        </p>
+                    ) : (
+                        <div className="home-stays__grid">
+                            {hotels.map(hotel => (
+                                <HotelCard key={hotel._id || hotel.id} hotel={hotel} />
+                            ))}
                         </div>
-                        
-                        {/* Event Card 2 */}
-                        <div className="luxury-card overflow-hidden rounded-2xl border border-gray-100 bg-white group">
-                            <div className="relative">
-                                <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=800&auto=format&fit=crop" alt="Conference" className="w-full h-40 object-cover" />
-                                <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-center shadow-sm">
-                                    <span className="block text-[10px] text-gray-500 font-bold uppercase">May</span>
-                                    <span className="block text-lg font-bold text-navy leading-none">10</span>
-                                </div>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="font-serif text-lg text-navy font-semibold mb-1">Global Business Summit</h3>
-                                <p className="text-xs text-gray-500 mb-3">📍 New York, USA</p>
-                                <p className="text-xs text-gray-400 mb-4">Conference</p>
-                                <div className="flex justify-between items-center border-t pt-3">
-                                    <div className="text-xs text-gray-500">From <span className="text-base font-bold text-navy">$1,200</span></div>
-                                    <a href="mailto:events@grandstay.com?subject=Global%20Business%20Summit%20enquiry" className="rounded-full border border-gray-200 px-4 py-2 text-xs font-semibold text-navy transition hover:border-gold hover:bg-gold hover:text-white">Enquire</a>
-                                </div>
-                            </div>
+                    )}
+                </section>
+
+                <section className="home-section home-events">
+                    <div className="home-section__heading">
+                        <div>
+                            <p className="eyebrow">GATHER A LITTLE CLOSER</p>
+                            <h2>For the moments that matter.</h2>
                         </div>
+                        <Link to="/hotels" className="home-text-link">
+                            Find your venue <span aria-hidden="true">↗</span>
+                        </Link>
+                    </div>
+                    <div className="home-events__grid">
+                        {events.map((event, index) => (
+                            <Link
+                                to="/hotels"
+                                className="home-event"
+                                key={event.title}
+                                aria-label={`${event.title}, ${event.location}`}
+                            >
+                                <img src={event.image} alt={event.alt} loading="lazy" />
+                                <span className="home-event__index">0{index + 1}</span>
+                                <div className="home-event__details">
+                                    <p className="eyebrow">{event.type}</p>
+                                    <h3>{event.title}</h3>
+                                    <span>{event.location} <span aria-hidden="true">↗</span></span>
+                                </div>
+                            </Link>
+                        ))}
                     </div>
                 </section>
             </main>
-
-            <section id="about" className="bg-lightGray px-6 py-20 sm:px-8 sm:py-24">
-                <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[1fr_1.1fr] md:items-center">
-                    <div className="relative overflow-hidden rounded-[2rem]">
-                        <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=1200&auto=format&fit=crop" alt="Sunlit architecture at a thoughtfully selected destination" className="h-[340px] w-full object-cover sm:h-[440px]" loading="lazy" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-navy/35 to-transparent"></div>
-                        <span className="absolute bottom-6 left-6 rounded-full border border-white/50 bg-white/15 px-4 py-2 text-xs font-medium tracking-wide text-white backdrop-blur-md">Thoughtfully chosen. Beautifully remembered.</span>
-                    </div>
-                    <div className="max-w-xl">
-                        <p className="mb-3 text-[10px] font-bold tracking-[0.24em] text-gold">THE GRANDSTAY DIFFERENCE</p>
-                        <h2 className="mb-6 font-serif text-5xl font-medium leading-[1.05] text-navy sm:text-6xl">The best journeys feel like they were made for you.</h2>
-                        <p className="mb-8 text-base leading-7 text-gray-600">From inspiring escapes to once-in-a-lifetime celebrations, we bring extraordinary places and thoughtful planning together—so you can be right where you belong.</p>
-                        <Link to="/hotels" className="inline-flex items-center gap-3 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-gold">Discover GrandStay <span aria-hidden="true">→</span></Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* BOTTOM CTA SECTION */}
-            <section className="relative mt-10 overflow-hidden bg-navy py-20 sm:py-24">
-                <div className="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full border border-gold/20"></div>
-                <div className="pointer-events-none absolute -right-8 -top-20 h-72 w-72 rounded-full border border-gold/15"></div>
-                <div className="max-w-7xl mx-auto px-6 relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-                    <div>
-                        <p className="text-gold text-xs font-bold tracking-widest mb-2">HOTEL & EVENT BOOKING</p>
-                        <h2 className="font-serif text-4xl text-white mb-4">Your Next Experience<br/>Is Just a Click Away</h2>
-                        <p className="text-gray-400 text-sm mb-6 max-w-sm">Whether it's a relaxing vacation or a milestone event, we make booking simple, seamless, and stress-free.</p>
-                        <Link to="/hotels" className="inline-block bg-gold text-white px-6 py-3 rounded-md text-sm font-semibold hover:bg-goldHover transition">Explore Now &rarr;</Link>
-                    </div>
-                    <div className="flex justify-between text-center text-white">
-                        <div>
-                            <svg className="w-6 h-6 mx-auto mb-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                            <h4 className="text-xl font-bold">10,000+</h4>
-                            <p className="text-xs text-gray-400">Hotels Worldwide</p>
-                        </div>
-                        <div>
-                            <svg className="w-6 h-6 mx-auto mb-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <h4 className="text-xl font-bold">5,000+</h4>
-                            <p className="text-xs text-gray-400">Events & Venues</p>
-                        </div>
-                        <div>
-                            <svg className="w-6 h-6 mx-auto mb-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <h4 className="text-xl font-bold">1M+</h4>
-                            <p className="text-xs text-gray-400">Happy Customers</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <footer id="contact" className="bg-[#101d18] px-6 py-12 text-white sm:px-8">
-                <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-end">
-                    <div>
-                        <p className="font-serif text-3xl font-semibold">GrandStay</p>
-                        <p className="mt-2 max-w-sm text-sm leading-6 text-white/55">Exceptional stays and unforgettable moments, thoughtfully brought together.</p>
-                    </div>
-                    <div className="flex flex-col gap-2 text-sm sm:items-end">
-                        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">We’d love to hear from you</span>
-                        <a href="mailto:hello@grandstay.com" className="text-white/80 transition hover:text-gold">hello@grandstay.com</a>
-                    </div>
-                </div>
-                <div className="mx-auto mt-9 max-w-7xl border-t border-white/10 pt-5 text-xs text-white/40">© {new Date().getFullYear()} GrandStay. Made for the moments that matter.</div>
-            </footer>
         </div>
     );
 };
