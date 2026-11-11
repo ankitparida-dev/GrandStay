@@ -1,56 +1,7 @@
 const Booking = require('../models/Booking');
 const Hotel = require('../models/Hotel');
 
-// 1. Standard Booking (Instant Confirm)
-exports.createBooking = async (req, res) => {
-    try {
-        const { hotelId, checkIn, checkOut } = req.body;
-        const userId = req.user.id;
-
-        const hotel = await Hotel.findById(hotelId);
-        if (!hotel) return res.status(404).json({ message: "Hotel not found" });
-
-        // Availability Engine
-        const overlappingBooking = await Booking.findOne({
-            hotelId,
-            status: 'confirmed',
-            $or: [
-                { checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } }
-            ]
-        });
-
-        if (overlappingBooking) {
-            return res.status(400).json({ message: "Dates unavailable. Already booked." });
-        }
-
-        // Calculate Price
-        const start = new Date(checkIn);
-        const end = new Date(checkOut);
-        const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-        
-        // Dynamic Pricing: 20% surcharge for Friday/Saturday check-ins
-        let totalPrice = nights * hotel.price;
-        const checkInDay = start.getDay();
-        if (checkInDay === 5 || checkInDay === 6) {
-            totalPrice = totalPrice * 1.20;
-        }
-
-        const newBooking = await Booking.create({
-            userId,
-            hotelId,
-            checkIn,
-            checkOut,
-            totalPrice,
-            status: 'confirmed'
-        });
-
-        res.status(201).json({ message: "Booking confirmed!", booking: newBooking });
-    } catch (error) {
-        res.status(500).json({ message: "Error creating booking", error: error.message });
-    }
-};
-
-// 2. Temporary Hold (10 Minutes TTL)
+// 1. Create a TEMPORARY HOLD (10 Minutes)
 exports.holdBooking = async (req, res) => {
     try {
         const { hotelId, checkIn, checkOut } = req.body;
@@ -72,16 +23,19 @@ exports.holdBooking = async (req, res) => {
             return res.status(400).json({ message: "Dates unavailable. Someone else is booking or it's already booked." });
         }
 
+        // Calculate Price
         const start = new Date(checkIn);
         const end = new Date(checkOut);
         const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
         let totalPrice = nights * hotel.price;
-        
+
+        // Dynamic Pricing: 20% weekend surcharge
         const checkInDay = start.getDay();
         if (checkInDay === 5 || checkInDay === 6) {
             totalPrice = totalPrice * 1.20;
         }
 
+        // Create the Hold
         const newHold = await Booking.create({
             userId,
             hotelId,
@@ -101,7 +55,7 @@ exports.holdBooking = async (req, res) => {
     }
 };
 
-// 3. Confirm Hold
+// 2. Confirm the Hold
 exports.confirmBooking = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
@@ -120,14 +74,40 @@ exports.confirmBooking = async (req, res) => {
     }
 };
 
-// 4. Get My Bookings (For the User Profile)
+// 3. Standard Booking (Keep for fallback/testing)
+exports.createBooking = async (req, res) => {
+    try {
+        const { hotelId, checkIn, checkOut } = req.body;
+        const userId = req.user.id;
+        const hotel = await Hotel.findById(hotelId);
+        if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+
+        const overlappingBooking = await Booking.findOne({
+            hotelId, status: 'confirmed',
+            $or: [{ checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } }]
+        });
+        if (overlappingBooking) return res.status(400).json({ message: "Dates unavailable. Already booked." });
+
+        const start = new Date(checkIn);
+        const end = new Date(checkOut);
+        const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+        let totalPrice = nights * hotel.price;
+        const checkInDay = start.getDay();
+        if (checkInDay === 5 || checkInDay === 6) totalPrice = totalPrice * 1.20;
+
+        const newBooking = await Booking.create({ userId, hotelId, checkIn, checkOut, totalPrice, status: 'confirmed' });
+        res.status(201).json({ message: "Booking confirmed!", booking: newBooking });
+    } catch (error) {
+        res.status(500).json({ message: "Error creating booking", error: error.message });
+    }
+};
+
+// 4. Get My Bookings
 exports.getMyBookings = async (req, res) => {
     try {
-        // Find bookings for the logged-in user and populate hotel details
         const bookings = await Booking.find({ userId: req.user.id })
             .populate('hotelId', 'name image location price')
-            .sort({ createdAt: -1 }); // Newest first
-
+            .sort({ createdAt: -1 });
         res.status(200).json(bookings);
     } catch (error) {
         res.status(500).json({ message: "Error fetching bookings", error: error.message });

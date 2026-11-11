@@ -12,50 +12,44 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="bg-white shadow-sm sticky top-0 z-50">
-            <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <nav className="bg-brandNavy/95 backdrop-blur-md border-b border-brandGold/20 sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
                 
-                {/* Logo */}
-                <Link to="/" className="flex items-center gap-2">
-                    <div className="flex flex-col">
-                        <span className="font-serif text-2xl font-bold text-navy leading-none">GrandStay</span>
-                        <span className="text-[9px] tracking-[0.2em] text-gold font-semibold mt-1">HOTELS & EVENTS</span>
+                {/* LOGO IMAGE */}
+                <Link to="/" className="flex items-center gap-3">
+                    <img src="/logo.png" alt="GrandStay Logo" className="h-12 w-auto" />
+                    <div className="hidden sm:block">
+                        <span className="font-serif text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-brandGoldLight to-brandGold block leading-tight">
+                            GrandStay
+                        </span>
+                        <span className="text-[9px] tracking-[0.2em] text-brandGold uppercase block">Hotels & Events</span>
                     </div>
                 </Link>
 
-                {/* Navigation Links */}
-                <ul className="hidden md:flex space-x-8 text-sm font-medium text-gray-600">
-                    <li><Link to="/" className="hover:text-gold transition">Home</Link></li>
-                    <li><Link to="/hotels" className="hover:text-gold transition">Hotels</Link></li>
-                    
-                    {/* NEW: My Bookings Link (Only visible if logged in) */}
+                {/* Links */}
+                <ul className="hidden md:flex space-x-8 text-sm font-medium text-gray-300">
+                    <li><Link to="/" className="hover:text-brandGold transition-colors">Home</Link></li>
+                    <li><Link to="/hotels" className="hover:text-brandGold transition-colors">Hotels</Link></li>
+                    <li><Link to="/events" className="hover:text-brandGold transition-colors">Events</Link></li>
                     {user && (
-                        <li><Link to="/my-bookings" className="hover:text-gold transition font-semibold text-navy">My Bookings</Link></li>
+                        <li><Link to="/my-bookings" className="hover:text-brandGold transition-colors">My Bookings</Link></li>
                     )}
-                    
-                    {/* Admin Link (You can restrict this later based on user.role) */}
-                    <li><Link to="/admin" className="hover:text-gold transition">Admin</Link></li>
+                    <li><Link to="/admin" className="hover:text-brandGold transition-colors">Admin</Link></li>
                 </ul>
 
-                {/* Auth Buttons */}
+                {/* Auth */}
                 <div className="flex items-center space-x-4">
                     {user ? (
                         <>
-                            <span className="text-sm text-gray-600 hidden md:block">
-                                Hi, <span className="font-semibold text-navy">{user.name}</span>
+                            <span className="text-sm text-gray-400 hidden md:block">
+                                Hi, <span className="text-brandGold font-semibold">{user.name}</span>
                             </span>
-                            <button 
-                                onClick={handleLogout} 
-                                className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-semibold hover:bg-gray-50 transition"
-                            >
+                            <button onClick={handleLogout} className="text-sm border border-brandGold/50 text-brandGold hover:bg-brandGold hover:text-brandNavy px-4 py-2 rounded-md transition-all">
                                 Logout
                             </button>
                         </>
                     ) : (
-                        <Link 
-                            to="/auth" 
-                            className="bg-gold text-white px-6 py-2 rounded-md text-sm font-semibold hover:bg-goldHover transition shadow-md"
-                        >
+                        <Link to="/auth" className="text-sm bg-gradient-to-r from-brandGoldDark to-brandGold text-brandNavy font-bold px-6 py-2.5 rounded-md hover:shadow-[0_0_15px_rgba(201,158,86,0.4)] transition-all">
                             Login / Sign Up
                         </Link>
                     )}
