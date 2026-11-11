@@ -25,6 +25,7 @@ function App() {
           {/* NEW ROUTE */}
           <Route path="/my-bookings" element={<MyBookings />} />
         </Routes>
+        <Footer />
       </BrowserRouter>
     </AuthProvider>
   );

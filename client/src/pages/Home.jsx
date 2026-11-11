@@ -3,6 +3,83 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
+const heroImages = import.meta.glob(
+    '../assets/hero-slide-*.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+);
+
+const heroSlidesCopy = [
+    {
+        eyebrow: 'A MORE PERSONAL WAY TO GET AWAY',
+        title: ['Somewhere', 'wonderful awaits.'],
+        intro: 'Find the stay that feels like you. Thoughtful hotels, memorable moments, and a little more room to breathe.',
+        caption: 'YOUR NEXT CHAPTER STARTS HERE',
+    },
+    {
+        eyebrow: 'TAKE THE SCENIC ROUTE',
+        title: ['A slower', 'kind of escape.'],
+        intro: 'Trade the everyday for somewhere peaceful, with thoughtful details and time to truly unwind.',
+        caption: 'A LITTLE MORE ROOM TO BREATHE',
+    },
+    {
+        eyebrow: 'FIND YOUR OWN LITTLE PARADISE',
+        title: ['Make room', 'for wonder.'],
+        intro: 'From sunlit coastlines to tucked-away hideaways, your next favorite place is waiting to be found.',
+        caption: 'GO A LITTLE FURTHER',
+    },
+    {
+        eyebrow: 'YOUR NEXT CHAPTER STARTS HERE',
+        title: ['The best days', 'begin somewhere.'],
+        intro: 'Make new memories in a stay that feels like it was made just for you.',
+        caption: 'STAY FOR THE MOMENTS',
+    },
+];
+
+const heroSlides = Object.entries(heroImages)
+    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
+    .slice(0, heroSlidesCopy.length)
+    .map(([path, image], index) => ({
+        ...heroSlidesCopy[index],
+        image,
+        key: path,
+    }));
+
+const fallbackHeroBackground = Object.values(import.meta.glob(
+    '../assets/hero-background.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+))[0];
+
+const displayedHeroSlides = heroSlides.length > 0
+    ? heroSlides
+    : [{
+        ...heroSlidesCopy[0],
+        image: fallbackHeroBackground,
+        key: 'hero-background',
+    }];
+
+const benefits = [
+    { number: '01', title: 'Considered stays', detail: 'Handpicked places worth the journey.' },
+    { number: '02', title: 'Clear, honest pricing', detail: 'The price you see is the price you pay.' },
+    { number: '03', title: 'Here when you need us', detail: 'Real help, whenever your plans change.' },
+];
+
+const events = [
+    {
+        title: 'A day made for two',
+        type: 'WEDDINGS & CELEBRATIONS',
+        location: 'Bali, Indonesia',
+        image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000&auto=format&fit=crop',
+        alt: 'An elegant wedding reception beneath a canopy',
+    },
+    {
+        title: 'Room for big ideas',
+        type: 'MEETINGS & GATHERINGS',
+        location: 'New York, USA',
+        image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000&auto=format&fit=crop',
+        alt: 'A bright conference space set up for an event',
+    },
+];
+
 const Home = () => {
     const [hotels, setHotels] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -63,8 +140,7 @@ const Home = () => {
                             Search Hotels
                         </Link>
                     </div>
-                </div>
-            </header>
+                </section>
 
             {/* TRUST INDICATORS */}
             <div className="bg-[#f8f9fa] border-b border-gray-200 py-8">
@@ -165,8 +241,8 @@ const Home = () => {
                                     <div className="text-xs text-gray-500">From <span className="text-base font-bold text-navy">$1,200</span></div>
                                     <button className="border border-gray-200 text-gray-600 px-3 py-1 rounded text-xs hover:bg-gray-50 transition">View Details</button>
                                 </div>
-                            </div>
-                        </div>
+                            </Link>
+                        ))}
                     </div>
                 </section>
             </main>

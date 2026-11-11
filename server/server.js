@@ -8,6 +8,7 @@ const dotenv = require('dotenv');
 const mongoose = require('mongoose'); 
 const EventEmitter = require('events');
 const startCLI = require('./utils/cli');
+const mongoose = require('mongoose');
 
 dotenv.config();
 const app = express();
@@ -68,9 +69,22 @@ app.use((err, req, res, next) => {
 // 4. START SERVER & CLI
 // ==========================================
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    
-    // Start the readline CLI
-    startCLI(); 
+
+const startServer = async () => {
+    if (!process.env.MONGO_URI) {
+        throw new Error('MONGO_URI is not configured.');
+    }
+
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log('✅ MongoDB connected');
+
+    app.listen(PORT, () => {
+        console.log(`🚀 Server running on http://localhost:${PORT}`);
+        startCLI();
+    });
+};
+
+startServer().catch(error => {
+    console.error('❌ Unable to start server:', error.message);
+    process.exitCode = 1;
 });

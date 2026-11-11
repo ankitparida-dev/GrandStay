@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
+const PAGE_SIZE = 6;
+
 const Hotels = () => {
     const [hotels, setHotels] = useState([]);
     const [loading, setLoading] = useState(true);
