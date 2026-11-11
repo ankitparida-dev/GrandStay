@@ -1,63 +1,68 @@
 // server.js
 const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']); // <-- FIX FOR ECONNREFUSED DNS ERROR
+dns.setServers(['8.8.8.8', '8.8.4.4']); // Fix for MongoDB connection
 
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose'); 
-const EventEmitter = require('events');
+const path = require('path'); // <-- Added for file paths
 const startCLI = require('./utils/cli');
 
 dotenv.config();
 const app = express();
-const emitter = new EventEmitter();
 
 // ==========================================
-// 0. MONGODB CONNECTION
+// 1. DATABASE CONNECTION
 // ==========================================
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('✅ MongoDB Connected Successfully'))
     .catch((err) => {
         console.error('❌ MongoDB Connection Error:', err.message);
-        process.exit(1); // Stop server if DB fails
+        process.exit(1); 
     });
 
 // ==========================================
-// 1. MIDDLEWARE
+// 2. MIDDLEWARE
 // ==========================================
 app.use(cors());
 app.use(express.json());
 
-// SAFE REQUEST LOGGING
+// SERVE UPLOADED IMAGES STATICALLY
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // <-- NEW
+
+// Request Logging (Node fs module)
 app.use((req, res, next) => {
     try {
         if (req.url.startsWith('/api')) {
             const fs = require('fs');
-            const path = require('path');
             const logPath = path.join(__dirname, 'server_log.txt');
             const timestamp = new Date().toISOString();
             fs.appendFileSync(logPath, `[${timestamp}] API Request: ${req.method} ${req.url}\n`);
         }
     } catch (err) {
-        console.log("Logging skipped due to error.");
+        console.log("Logging skipped.");
     }
     next();
 });
 
 // ==========================================
-// 2. ROUTING (Express Routers)
+// 3. ROUTING
 // ==========================================
 const authRoutes = require('./routes/authRoutes');
 const hotelRoutes = require('./routes/hotelRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const eventRoutes = require('./routes/eventRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/hotels', hotelRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/events', eventRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ==========================================
-// 3. GLOBAL ERROR HANDLER
+// 4. GLOBAL ERROR HANDLER
 // ==========================================
 app.use((err, req, res, next) => {
     console.error("Global Error:", err.message);
@@ -65,12 +70,10 @@ app.use((err, req, res, next) => {
 });
 
 // ==========================================
-// 4. START SERVER & CLI
+// 5. START SERVER & CLI
 // ==========================================
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
-    
-    // Start the readline CLI
     startCLI(); 
 });

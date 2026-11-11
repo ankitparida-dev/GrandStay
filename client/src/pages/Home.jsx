@@ -1,174 +1,134 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'; // <-- IMPORT LINK
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
 const Home = () => {
     const [hotels, setHotels] = useState([]);
+    const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Fetch only 3 hotels for the featured section
-        axios.get('/api/hotels?limit=3')
-            .then(res => {
-                // Safety check: ensure we get an array
-                if (res.data && res.data.hotels) {
-                    setHotels(res.data.hotels); 
-                }
+        const fetchData = async () => {
+            try {
+                const [hotelRes, eventRes] = await Promise.all([
+                    axios.get('/api/hotels?limit=3'),
+                    axios.get('/api/events')
+                ]);
+                
+                setHotels(hotelRes.data.hotels || []);
+                setEvents(eventRes.data.slice(0, 2) || []);
                 setLoading(false);
-            })
-            .catch(err => {
-                console.error("Error fetching hotels", err);
+            } catch (err) {
+                console.error("Error fetching data", err);
                 setLoading(false);
-            });
+            }
+        };
+        fetchData();
     }, []);
 
     return (
-        <div className="bg-white min-h-screen font-sans">
+        <div className="bg-brandNavy min-h-screen font-sans">
             {/* HERO SECTION */}
-            <header 
-                className="relative h-[75vh] min-h-[600px] flex items-center" 
-                style={{ 
-                    backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')", 
-                    backgroundSize: 'cover', 
-                    backgroundPosition: 'center' 
-                }}
-            >
-                <div className="absolute inset-0 bg-black/40"></div>
+            <header className="relative h-[85vh] flex items-center justify-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                <div className="absolute inset-0 bg-brandNavy/70"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-brandNavy via-transparent to-transparent"></div>
                 
-                <div className="relative z-10 w-full max-w-7xl mx-auto px-6 mt-16">
-                    <p className="text-white tracking-[0.2em] font-semibold mb-4 text-xs">HOTELS & EVENTS</p>
-                    <h1 className="font-serif text-5xl md:text-6xl font-bold text-white leading-tight mb-6 max-w-2xl">
-                        Extraordinary Stays.<br/>Unforgettable Events.
+                <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+                    <p className="text-brandGold tracking-[0.3em] font-semibold mb-6 text-sm uppercase">Stay • Celebrate • Create Memories</p>
+                    <h1 className="font-serif text-5xl md:text-7xl font-bold leading-tight mb-8">
+                        Extraordinary Stays.<br/>
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-brandGoldLight to-brandGoldDark">
+                            Unforgettable Events.
+                        </span>
                     </h1>
-                    <p className="text-white/90 text-lg max-w-xl mb-12">
+                    <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light">
                         Book the perfect hotel for your next getaway or find the ideal venue for your special event — all in one place.
                     </p>
-
-                    {/* Floating Search Bar */}
-                    <div className="bg-white p-3 rounded-xl shadow-2xl flex flex-col md:flex-row items-center gap-2 max-w-4xl">
-                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Where do you want to stay?</label>
-                            <input type="text" placeholder="City, hotel or destination" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Check-in - Check-out</label>
-                            <input type="text" placeholder="Apr 26, 2025 - Apr 28, 2025" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <div className="flex-1 px-4 py-2 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Guests</label>
-                            <input type="text" placeholder="2 Adults - 0 Children" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <Link to="/hotels" className="bg-gold text-white px-8 py-4 rounded-lg font-semibold hover:bg-goldHover transition w-full md:w-auto text-center">
-                            Search Hotels
-                        </Link>
-                    </div>
+                    <Link to="/hotels" className="inline-block bg-gradient-to-r from-brandGoldDark to-brandGold text-brandNavy font-bold text-lg px-10 py-4 rounded-md shadow-[0_4px_20px_rgba(201,158,86,0.3)] hover:shadow-[0_6px_25px_rgba(201,158,86,0.5)] transition-all transform hover:-translate-y-1">
+                        Explore Hotels
+                    </Link>
                 </div>
             </header>
 
-            {/* TRUST INDICATORS */}
-            <div className="bg-[#f8f9fa] border-b border-gray-200 py-8">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center text-2xl">🛡️</div>
-                        <h3 className="text-navy font-semibold text-sm">Best Price Guarantee</h3>
-                        <p className="text-gray-500 text-xs mt-1">Get the best deals, always.</p>
-                    </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center text-2xl">⭐</div>
-                        <h3 className="text-navy font-semibold text-sm">Verified Properties</h3>
-                        <p className="text-gray-500 text-xs mt-1">Trusted. Safe. Premium.</p>
-                    </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center text-2xl">🎧</div>
-                        <h3 className="text-navy font-semibold text-sm">24/7 Customer Support</h3>
-                        <p className="text-gray-500 text-xs mt-1">We're here, anytime.</p>
-                    </div>
-                    <div>
-                        <div className="text-gold mb-2 flex justify-center text-2xl">🔄</div>
-                        <h3 className="text-navy font-semibold text-sm">Flexible Booking</h3>
-                        <p className="text-gray-500 text-xs mt-1">Plans for every need.</p>
-                    </div>
-                </div>
-            </div>
-
-            {/* CONTENT SPLIT LAYOUT */}
-            <main className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <main className="max-w-7xl mx-auto px-6 py-20">
                 
-                {/* FEATURED HOTELS */}
-                <section>
-                    <div className="flex justify-between items-end mb-6">
+                {/* FEATURED HOTELS SECTION */}
+                <section className="mb-24">
+                    <div className="flex justify-between items-end mb-12 border-b border-brandGold/20 pb-4">
                         <div>
-                            <p className="text-gray-500 text-xs font-bold tracking-widest mb-1">FEATURED HOTELS</p>
-                            <h2 className="font-serif text-3xl text-navy">Find Your Perfect Stay</h2>
+                            <p className="text-brandGold text-xs font-bold tracking-widest mb-2">CURATED FOR YOU</p>
+                            <h2 className="font-serif text-4xl text-white">Find Your Perfect Stay</h2>
                         </div>
-                        <Link to="/hotels" className="text-gold text-sm font-semibold hover:underline flex items-center gap-1">View All &rarr;</Link>
+                        <Link to="/hotels" className="text-brandGold hover:text-brandGoldLight transition flex items-center gap-2 text-sm font-semibold">
+                            View All Hotels &rarr;
+                        </Link>
                     </div>
-                    
+
                     {loading ? (
-                        <div className="text-center py-10 text-gray-500">Loading hotels...</div>
-                    ) : hotels.length === 0 ? (
-                        <div className="text-center py-10 text-gray-500 bg-gray-50 rounded-xl">
-                            No hotels available right now. (Is the backend running?)
-                        </div>
+                        <div className="flex justify-center py-10"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brandGold"></div></div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            {/* SAFETY CHECK APPLIED HERE */}
-                            {hotels && hotels.length > 0 ? (
-                                hotels.map(hotel => <HotelCard key={hotel._id} hotel={hotel} />)
-                            ) : null}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {hotels.map(hotel => <HotelCard key={hotel._id} hotel={hotel} />)}
                         </div>
                     )}
                 </section>
 
-                {/* UPCOMING EVENTS (Static data for design) */}
+                {/* UPCOMING EVENTS SECTION */}
                 <section>
-                    <div className="flex justify-between items-end mb-6">
+                    <div className="flex justify-between items-end mb-12 border-b border-brandGold/20 pb-4">
                         <div>
-                            <p className="text-gray-500 text-xs font-bold tracking-widest mb-1">UPCOMING EVENTS</p>
-                            <h2 className="font-serif text-3xl text-navy">Plan Your Special Moments</h2>
+                            <p className="text-brandGold text-xs font-bold tracking-widest mb-2">DISCOVER</p>
+                            <h2 className="font-serif text-4xl text-white">Plan Your Special Moments</h2>
                         </div>
+                        <Link to="/events" className="text-brandGold hover:text-brandGoldLight transition flex items-center gap-2 text-sm font-semibold">
+                            View All Events &rarr;
+                        </Link>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
-                            <div className="relative">
-                                <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800&auto=format&fit=crop" alt="Wedding" className="w-full h-40 object-cover" />
-                                <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-center shadow-sm">
-                                    <span className="block text-[10px] text-gray-500 font-bold uppercase">Apr</span>
-                                    <span className="block text-lg font-bold text-navy leading-none">26</span>
+
+                    {loading ? (
+                        <div className="flex justify-center py-10"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brandGold"></div></div>
+                    ) : events.length === 0 ? (
+                        <p className="text-gray-400">No upcoming events found.</p>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            {events.map(event => (
+                                <div key={event._id} className="bg-brandNavyLight border border-brandGold/20 rounded-xl overflow-hidden group hover:border-brandGold/60 hover:shadow-[0_0_30px_rgba(201,158,86,0.15)] transition-all duration-500 flex flex-col sm:flex-row">
+                                    
+                                    {/* Event Image */}
+                                    <div className="relative w-full sm:w-2/5 h-48 sm:h-auto overflow-hidden">
+                                        <img src={event.image} alt={event.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                        <div className="absolute top-4 left-4 bg-brandGold text-brandNavy px-3 py-1 rounded-lg text-center shadow-lg">
+                                            <span className="block text-[10px] font-bold uppercase">{new Date(event.date).toLocaleString('default', { month: 'short' })}</span>
+                                            <span className="block text-xl font-bold leading-none">{new Date(event.date).getDate()}</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Event Info */}
+                                    <div className="p-6 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="font-serif text-xl text-white font-semibold">{event.name}</h3>
+                                            </div>
+                                            <p className="text-sm text-brandGold mb-2">📍 {event.location}</p>
+                                            <p className="text-xs text-gray-500 mb-4">{event.type}</p>
+                                        </div>
+                                        
+                                        <div className="flex justify-between items-center pt-4 border-t border-brandGold/20 mt-4">
+                                            <div className="text-sm text-gray-500">From <span className="text-xl font-bold text-brandGoldLight">${event.price}</span></div>
+                                            
+                                            {/* UPDATED: Link to Event Details */}
+                                            <Link to={`/events/${event._id}`} className="border border-brandGold text-brandGold px-4 py-2 rounded-md text-xs font-semibold hover:bg-brandGold hover:text-brandNavy transition">
+                                                View Details
+                                            </Link>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="font-serif text-lg text-navy font-semibold mb-1">Dream Wedding Expo</h3>
-                                <p className="text-xs text-gray-500 mb-3">📍 Bali, Indonesia</p>
-                                <p className="text-xs text-gray-400 mb-4">Wedding</p>
-                                <div className="flex justify-between items-center border-t pt-3">
-                                    <div className="text-xs text-gray-500">From <span className="text-base font-bold text-navy">$2,500</span></div>
-                                    <button className="border border-gray-200 text-gray-600 px-3 py-1 rounded text-xs hover:bg-gray-50 transition">View Details</button>
-                                </div>
-                            </div>
+                            ))}
                         </div>
-                        
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
-                            <div className="relative">
-                                <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=800&auto=format&fit=crop" alt="Conference" className="w-full h-40 object-cover" />
-                                <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-center shadow-sm">
-                                    <span className="block text-[10px] text-gray-500 font-bold uppercase">May</span>
-                                    <span className="block text-lg font-bold text-navy leading-none">10</span>
-                                </div>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="font-serif text-lg text-navy font-semibold mb-1">Global Business Summit</h3>
-                                <p className="text-xs text-gray-500 mb-3">📍 New York, USA</p>
-                                <p className="text-xs text-gray-400 mb-4">Conference</p>
-                                <div className="flex justify-between items-center border-t pt-3">
-                                    <div className="text-xs text-gray-500">From <span className="text-base font-bold text-navy">$1,200</span></div>
-                                    <button className="border border-gray-200 text-gray-600 px-3 py-1 rounded text-xs hover:bg-gray-50 transition">View Details</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    )}
                 </section>
+
             </main>
         </div>
     );

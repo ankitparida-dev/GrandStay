@@ -6,14 +6,14 @@ const bookingSchema = new mongoose.Schema({
     checkIn: { type: Date, required: true },
     checkOut: { type: Date, required: true },
     totalPrice: { type: Number, required: true },
-    status: { type: String, enum: ['held', 'confirmed', 'cancelled'], default: 'confirmed' },
-    holdExpiresAt: { type: Date } // Required for temporary holds
+    status: { type: String, enum: ['held', 'confirmed', 'cancelled'], default: 'held' },
+    holdExpiresAt: { type: Date } // For temporary holds
 }, { timestamps: true });
 
-// Compound index for fast overlap queries
+// Compound Index for fast overlap queries
 bookingSchema.index({ hotelId: 1, checkIn: 1, checkOut: 1 });
 
-// TTL Index to automatically delete expired holds
+// TTL Index: Auto-delete documents when holdExpiresAt time passes
 bookingSchema.index({ holdExpiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('Booking', bookingSchema);
