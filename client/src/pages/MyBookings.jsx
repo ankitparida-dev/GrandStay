@@ -1,104 +1,111 @@
-import { useContext, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useContext } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 
 const MyBookings = () => {
-    const { user, token } = useContext(AuthContext);
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const { token } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     useEffect(() => {
+        // If no token, kick them to login
         if (!token) {
-            setLoading(false);
+            navigate('/auth');
             return;
         }
 
-        axios.get('/api/bookings', {
-            headers: { Authorization: `Bearer ${token}` },
-        })
-            .then(response => {
-                setBookings(response.data.bookings);
-                setError('');
-            })
-            .catch(fetchError => {
-                console.error('Error fetching bookings', fetchError);
-                setError(fetchError.response?.data?.message || 'Unable to load your bookings. Please try again.');
-            })
-            .finally(() => setLoading(false));
-    }, [token]);
+        const fetchBookings = async () => {
+            try {
+                const res = await axios.get('/api/bookings/my-bookings', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                setBookings(res.data);
+                setLoading(false);
+            } catch (err) {
+                console.error("Error fetching bookings:", err);
+                setLoading(false);
+            }
+        };
+        fetchBookings();
+    }, [token, navigate]);
 
-    if (!user || !token) {
+    if (loading) {
         return (
-            <main className="bookings-page">
-                <section className="bookings-empty">
-                    <p className="eyebrow">YOUR GRANDSTAY</p>
-                    <h1>Sign in to see your stays.</h1>
-                    <p>Your confirmed reservations will be waiting here.</p>
-                    <Link to="/auth" className="home-button home-button--dark">Sign in</Link>
-                </section>
-            </main>
+            <div className="bg-lightGray min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-gold"></div>
+            </div>
         );
     }
 
     return (
-        <main className="bookings-page">
-            <header className="bookings-heading">
-                <p className="eyebrow">YOUR GRANDSTAY</p>
-                <h1>Your upcoming stays.</h1>
-                <p>All the details for the places you have booked.</p>
-            </header>
+        <div className="bg-lightGray min-h-screen py-12">
+            <div className="max-w-4xl mx-auto px-4">
+                <h1 className="font-serif text-4xl text-navy mb-8">My Bookings</h1>
 
-            {loading ? (
-                <p className="bookings-message" role="status">Loading your stays…</p>
-            ) : error ? (
-                <p className="bookings-message bookings-message--error" role="alert">{error}</p>
-            ) : bookings.length === 0 ? (
-                <section className="bookings-empty">
-                    <h2>Nothing booked just yet.</h2>
-                    <p>Your next favorite place is only a little exploring away.</p>
-                    <Link to="/hotels" className="home-button home-button--dark">
-                        Explore stays <span aria-hidden="true">→</span>
-                    </Link>
-                </section>
-            ) : (
-                <div className="bookings-list">
-                    {bookings.map(booking => (
-                        <article className="booking-card" key={booking.id}>
-                            {booking.hotel?.image && (
-                                <img
-                                    className="booking-card__image"
-                                    src={booking.hotel.image}
-                                    alt={booking.hotel.name}
-                                />
-                            )}
-                            <div className="booking-card__details">
-                                <p className="eyebrow">CONFIRMED STAY</p>
-                                <h2>{booking.hotel?.name || 'Hotel details unavailable'}</h2>
-                                {booking.hotel?.location && (
-                                    <p className="booking-card__location">{booking.hotel.location}</p>
-                                )}
-                                <p className="booking-card__dates">
-                                    <span>CHECK IN</span>
-                                    <time dateTime={booking.checkIn}>{booking.checkIn}</time>
-                                    <span>CHECK OUT</span>
-                                    <time dateTime={booking.checkOut}>{booking.checkOut}</time>
-                                </p>
-                            </div>
-                            {booking.hotel && (
-                                <Link
-                                    to={`/details/${booking.hotel.id}`}
-                                    className="home-text-link"
-                                >
-                                    View stay <span aria-hidden="true">↗</span>
-                                </Link>
-                            )}
-                        </article>
-                    ))}
-                </div>
-            )}
-        </main>
+                {bookings.length === 0 ? (
+                    <div className="bg-white p-10 rounded-xl shadow-sm text-center">
+                        <p className="text-gray-500 text-lg mb-6">You haven't made any bookings yet.</p>
+                        <Link to="/hotels" className="bg-gold text-white px-6 py-3 rounded-md font-semibold hover:bg-goldHover transition">
+                            Explore Hotels
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="space-y-6">
+                        {bookings.map((booking) => {
+                            // Safety check: if hotel was deleted, show fallback
+                            const hotel = booking.hotelId || { name: "Hotel Removed", location: "Unknown", image: "" };
+                            
+                            return (
+                                <div key={booking._id} className="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col md:flex-row overflow-hidden hover:shadow-md transition-shadow">
+                                    <img 
+                                        src={hotel.image} 
+                                        alt={hotel.name} 
+                                        className="w-full md:w-64 h-48 md:h-auto object-cover" 
+                                    />
+                                    <div className="p-6 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="font-serif text-2xl text-navy font-semibold">{hotel.name}</h3>
+                                                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                                                    booking.status === 'confirmed' ? 'bg-green-100 text-green-700' : 
+                                                    booking.status === 'held' ? 'bg-yellow-100 text-yellow-700' : 
+                                                    'bg-red-100 text-red-700'
+                                                }`}>
+                                                    {booking.status}
+                                                </span>
+                                            </div>
+                                            <p className="text-sm text-gray-500 mb-4">📍 {hotel.location}</p>
+                                            
+                                            <div className="grid grid-cols-2 gap-4 text-sm text-gray-700 mb-4">
+                                                <div>
+                                                    <span className="block text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Check-in</span>
+                                                    {new Date(booking.checkIn).toLocaleDateString()}
+                                                </div>
+                                                <div>
+                                                    <span className="block text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Check-out</span>
+                                                    {new Date(booking.checkOut).toLocaleDateString()}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="flex justify-between items-center border-t pt-4">
+                                            <div className="text-sm text-gray-500">
+                                                Total Paid: <span className="text-xl font-bold text-navy">${booking.totalPrice}</span>
+                                            </div>
+                                            <div className="text-xs text-gray-400">
+                                                Booked on: {new Date(booking.createdAt).toLocaleDateString()}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+        </div>
     );
 };
 

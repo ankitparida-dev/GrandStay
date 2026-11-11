@@ -1,7 +1,11 @@
 // server.js
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']); // <-- FIX FOR ECONNREFUSED DNS ERROR
+
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const mongoose = require('mongoose'); 
 const EventEmitter = require('events');
 const startCLI = require('./utils/cli');
 const mongoose = require('mongoose');
@@ -9,6 +13,16 @@ const mongoose = require('mongoose');
 dotenv.config();
 const app = express();
 const emitter = new EventEmitter();
+
+// ==========================================
+// 0. MONGODB CONNECTION
+// ==========================================
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => console.log('✅ MongoDB Connected Successfully'))
+    .catch((err) => {
+        console.error('❌ MongoDB Connection Error:', err.message);
+        process.exit(1); // Stop server if DB fails
+    });
 
 // ==========================================
 // 1. MIDDLEWARE
@@ -19,9 +33,7 @@ app.use(express.json());
 // SAFE REQUEST LOGGING
 app.use((req, res, next) => {
     try {
-        // Only log API calls, not static files
         if (req.url.startsWith('/api')) {
-            // Simple safe log without using the EventEmitter
             const fs = require('fs');
             const path = require('path');
             const logPath = path.join(__dirname, 'server_log.txt');
@@ -29,7 +41,6 @@ app.use((req, res, next) => {
             fs.appendFileSync(logPath, `[${timestamp}] API Request: ${req.method} ${req.url}\n`);
         }
     } catch (err) {
-        // Ignore logging errors so the server doesn't crash
         console.log("Logging skipped due to error.");
     }
     next();

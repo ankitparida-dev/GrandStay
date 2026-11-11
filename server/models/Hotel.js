@@ -1,16 +1,12 @@
 const mongoose = require('mongoose');
 
 const hotelSchema = new mongoose.Schema({
-    name: { type: String, required: true, index: true },
-    location: { type: String, required: true, index: true },
-    price: { type: Number, default: null },
-    image: { type: String, default: '' },
-    amenities: { type: [String], default: [] },
-    description: { type: String, default: '' },
-    rating: { type: Number, default: null },
-}, {
-    timestamps: true,
-    collection: 'hotels',
-});
+    name: { type: String, required: true },
+    location: { type: String, required: true },
+    price: { type: Number, required: true },
+    image: { type: String, required: true },
+    amenities: [{ type: String }],
+    description: { type: String }
+}, { timestamps: true });
 
-module.exports = mongoose.models.Hotel || mongoose.model('Hotel', hotelSchema);
+module.exports = mongoose.model('Hotel', hotelSchema);

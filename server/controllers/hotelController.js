@@ -1,65 +1,50 @@
-const mongoose = require('mongoose');
 const Hotel = require('../models/Hotel');
 
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const NON_LATIN_NAME = /[ぁ-ゟ゠-ヿ㐀-䶿一-鿿豈-﫿]/;
-
 exports.getAllHotels = async (req, res) => {
-    const page = req.query.page === undefined ? 1 : Number(req.query.page);
-    const limit = req.query.limit === undefined ? 6 : Number(req.query.limit);
-    const search = String(req.query.search || '').trim();
-
-    if (!Number.isInteger(page) || !Number.isInteger(limit) || page < 1 || limit < 1 || limit > 50) {
-        return res.status(400).json({ message: 'Page must be positive and limit must be between 1 and 50.' });
-    }
-
     try {
-        const query = {
-            name: { $not: { $regex: NON_LATIN_NAME } },
-            ...(search && {
-                $or: [
-                    { name: { $regex: escapeRegex(search), $options: 'i' } },
-                    { location: { $regex: escapeRegex(search), $options: 'i' } },
-                ],
-            }),
-        };
+        // 1. Get query parameters from the URL
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 6;
+        const search = req.query.search || '';
 
-        const [hotels, totalHotels] = await Promise.all([
-            Hotel.find(query)
-                .sort({ name: 1, _id: 1 })
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .lean(),
-            Hotel.countDocuments(query),
+        // 2. Build the search query (Case-insensitive regex)
+        let query = {};
+        if (search) {
+            query = {
+                $or: [
+                    { name: { $regex: search, $options: 'i' } },
+                    { location: { $regex: search, $options: 'i' } }
+                ]
+            };
+        }
+
+        // 3. Calculate how many documents to skip
+        const skip = (page - 1) * limit;
+
+        // 4. Fetch hotels and total count in parallel
+        const [hotels, total] = await Promise.all([
+            Hotel.find(query).skip(skip).limit(limit),
+            Hotel.countDocuments(query)
         ]);
 
-        return res.status(200).json({
+        // 5. Send the paginated response
+        res.status(200).json({
             hotels,
-            totalPages: Math.max(1, Math.ceil(totalHotels / limit)),
+            totalPages: Math.ceil(total / limit) || 1,
             currentPage: page,
-            totalHotels,
+            totalHotels: total
         });
     } catch (error) {
-        console.error('Error fetching hotels from MongoDB:', error.message);
-        return res.status(500).json({ message: 'Unable to load hotels right now.' });
+        res.status(500).json({ message: "Error fetching hotels", error: error.message });
     }
 };
 
 exports.getHotelById = async (req, res) => {
     try {
-        const id = req.params.id;
-        let hotel = mongoose.isValidObjectId(id)
-            ? await Hotel.findById(id).lean()
-            : null;
-
-        if (!hotel) {
-            hotel = await Hotel.findOne({ id }).lean();
-        }
-
-        if (!hotel) return res.status(404).json({ message: 'Hotel not found' });
-        return res.status(200).json(hotel);
+        const hotel = await Hotel.findById(req.params.id);
+        if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+        res.status(200).json(hotel);
     } catch (error) {
-        console.error('Error fetching hotel from MongoDB:', error.message);
-        return res.status(500).json({ message: 'Unable to load this hotel right now.' });
+        res.status(500).json({ message: "Error fetching hotel", error: error.message });
     }
 };

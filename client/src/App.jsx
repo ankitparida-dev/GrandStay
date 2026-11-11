@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
-import Footer from './components/Footer';
 
 // Page Imports
 import Home from './pages/Home';
@@ -13,24 +11,10 @@ import Admin from './pages/Admin';
 import MyBookings from './pages/MyBookings'; // <-- NEW IMPORT
 
 function App() {
-  const [theme, setTheme] = useState(() => (
-    window.localStorage.getItem('grandstay-theme') === 'dark' ? 'dark' : 'light'
-  ));
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('grandstay-theme', theme);
-  }, [theme]);
-
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Navbar
-          theme={theme}
-          onToggleTheme={() => setTheme(currentTheme => (
-            currentTheme === 'dark' ? 'light' : 'dark'
-          ))}
-        />
+        <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/hotels" element={<Hotels />} />
