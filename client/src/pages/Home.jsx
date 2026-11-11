@@ -3,6 +3,83 @@ import { Link } from 'react-router-dom'; // <-- IMPORT LINK
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
+const heroImages = import.meta.glob(
+    '../assets/hero-slide-*.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+);
+
+const heroSlidesCopy = [
+    {
+        eyebrow: 'A MORE PERSONAL WAY TO GET AWAY',
+        title: ['Somewhere', 'wonderful awaits.'],
+        intro: 'Find the stay that feels like you. Thoughtful hotels, memorable moments, and a little more room to breathe.',
+        caption: 'YOUR NEXT CHAPTER STARTS HERE',
+    },
+    {
+        eyebrow: 'TAKE THE SCENIC ROUTE',
+        title: ['A slower', 'kind of escape.'],
+        intro: 'Trade the everyday for somewhere peaceful, with thoughtful details and time to truly unwind.',
+        caption: 'A LITTLE MORE ROOM TO BREATHE',
+    },
+    {
+        eyebrow: 'FIND YOUR OWN LITTLE PARADISE',
+        title: ['Make room', 'for wonder.'],
+        intro: 'From sunlit coastlines to tucked-away hideaways, your next favorite place is waiting to be found.',
+        caption: 'GO A LITTLE FURTHER',
+    },
+    {
+        eyebrow: 'YOUR NEXT CHAPTER STARTS HERE',
+        title: ['The best days', 'begin somewhere.'],
+        intro: 'Make new memories in a stay that feels like it was made just for you.',
+        caption: 'STAY FOR THE MOMENTS',
+    },
+];
+
+const heroSlides = Object.entries(heroImages)
+    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
+    .slice(0, heroSlidesCopy.length)
+    .map(([path, image], index) => ({
+        ...heroSlidesCopy[index],
+        image,
+        key: path,
+    }));
+
+const fallbackHeroBackground = Object.values(import.meta.glob(
+    '../assets/hero-background.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+))[0];
+
+const displayedHeroSlides = heroSlides.length > 0
+    ? heroSlides
+    : [{
+        ...heroSlidesCopy[0],
+        image: fallbackHeroBackground,
+        key: 'hero-background',
+    }];
+
+const benefits = [
+    { number: '01', title: 'Considered stays', detail: 'Handpicked places worth the journey.' },
+    { number: '02', title: 'Clear, honest pricing', detail: 'The price you see is the price you pay.' },
+    { number: '03', title: 'Here when you need us', detail: 'Real help, whenever your plans change.' },
+];
+
+const events = [
+    {
+        title: 'A day made for two',
+        type: 'WEDDINGS & CELEBRATIONS',
+        location: 'Bali, Indonesia',
+        image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000&auto=format&fit=crop',
+        alt: 'An elegant wedding reception beneath a canopy',
+    },
+    {
+        title: 'Room for big ideas',
+        type: 'MEETINGS & GATHERINGS',
+        location: 'New York, USA',
+        image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000&auto=format&fit=crop',
+        alt: 'A bright conference space set up for an event',
+    },
+];
+
 const Home = () => {
     const [hotels, setHotels] = useState([]);
     const [events, setEvents] = useState([]);
@@ -45,11 +122,26 @@ const Home = () => {
                     <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light">
                         Book the perfect hotel for your next getaway or find the ideal venue for your special event — all in one place.
                     </p>
-                    <Link to="/hotels" className="inline-block bg-gradient-to-r from-brandGoldDark to-brandGold text-brandNavy font-bold text-lg px-10 py-4 rounded-md shadow-[0_4px_20px_rgba(201,158,86,0.3)] hover:shadow-[0_6px_25px_rgba(201,158,86,0.5)] transition-all transform hover:-translate-y-1">
-                        Explore Hotels
-                    </Link>
-                </div>
-            </header>
+
+                    {/* Floating Search Bar */}
+                    <div className="bg-white p-3 rounded-xl shadow-2xl flex flex-col md:flex-row items-center gap-2 max-w-4xl">
+                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
+                            <label className="block text-xs text-gray-500 font-semibold mb-1">Where do you want to stay?</label>
+                            <input type="text" placeholder="City, hotel or destination" className="w-full text-sm text-navy outline-none" />
+                        </div>
+                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
+                            <label className="block text-xs text-gray-500 font-semibold mb-1">Check-in - Check-out</label>
+                            <input type="text" placeholder="Apr 26, 2025 - Apr 28, 2025" className="w-full text-sm text-navy outline-none" />
+                        </div>
+                        <div className="flex-1 px-4 py-2 w-full">
+                            <label className="block text-xs text-gray-500 font-semibold mb-1">Guests</label>
+                            <input type="text" placeholder="2 Adults - 0 Children" className="w-full text-sm text-navy outline-none" />
+                        </div>
+                        <Link to="/hotels" className="bg-gold text-white px-8 py-4 rounded-lg font-semibold hover:bg-goldHover transition w-full md:w-auto text-center">
+                            Search Hotels
+                        </Link>
+                    </div>
+                </section>
 
             <main className="max-w-7xl mx-auto px-6 py-20">
                 
@@ -124,9 +216,9 @@ const Home = () => {
                                         </div>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
+                            </Link>
+                        ))}
+                    </div>
                 </section>
 
             </main>

@@ -20,23 +20,10 @@ function App() {
         <div className="flex flex-col min-h-screen">
           <Navbar />
           
-          <main className="flex-grow">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/hotels" element={<Hotels />} />
-              <Route path="/details/:id" element={<Details />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/my-bookings" element={<MyBookings />} />
-              <Route path="/events" element={<Events />} />
-              
-              {/* NEW ROUTE */}
-              <Route path="/events/:id" element={<EventDetails />} />
-            </Routes>
-          </main>
-
-          <Footer />
-        </div>
+          {/* NEW ROUTE */}
+          <Route path="/my-bookings" element={<MyBookings />} />
+        </Routes>
+        <Footer />
       </BrowserRouter>
     </AuthProvider>
   );
