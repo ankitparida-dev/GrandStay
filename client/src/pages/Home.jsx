@@ -1,84 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom'; // <-- IMPORT LINK
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
-
-const heroImages = import.meta.glob(
-    '../assets/hero-slide-*.{avif,gif,jpg,jpeg,png,webp}',
-    { eager: true, query: '?url', import: 'default' }
-);
-
-const heroSlidesCopy = [
-    {
-        eyebrow: 'A MORE PERSONAL WAY TO GET AWAY',
-        title: ['Somewhere', 'wonderful awaits.'],
-        intro: 'Find the stay that feels like you. Thoughtful hotels, memorable moments, and a little more room to breathe.',
-        caption: 'YOUR NEXT CHAPTER STARTS HERE',
-    },
-    {
-        eyebrow: 'TAKE THE SCENIC ROUTE',
-        title: ['A slower', 'kind of escape.'],
-        intro: 'Trade the everyday for somewhere peaceful, with thoughtful details and time to truly unwind.',
-        caption: 'A LITTLE MORE ROOM TO BREATHE',
-    },
-    {
-        eyebrow: 'FIND YOUR OWN LITTLE PARADISE',
-        title: ['Make room', 'for wonder.'],
-        intro: 'From sunlit coastlines to tucked-away hideaways, your next favorite place is waiting to be found.',
-        caption: 'GO A LITTLE FURTHER',
-    },
-    {
-        eyebrow: 'YOUR NEXT CHAPTER STARTS HERE',
-        title: ['The best days', 'begin somewhere.'],
-        intro: 'Make new memories in a stay that feels like it was made just for you.',
-        caption: 'STAY FOR THE MOMENTS',
-    },
-];
-
-const heroSlides = Object.entries(heroImages)
-    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
-    .slice(0, heroSlidesCopy.length)
-    .map(([path, image], index) => ({
-        ...heroSlidesCopy[index],
-        image,
-        key: path,
-    }));
-
-const fallbackHeroBackground = Object.values(import.meta.glob(
-    '../assets/hero-background.{avif,gif,jpg,jpeg,png,webp}',
-    { eager: true, query: '?url', import: 'default' }
-))[0];
-
-const displayedHeroSlides = heroSlides.length > 0
-    ? heroSlides
-    : [{
-        ...heroSlidesCopy[0],
-        image: fallbackHeroBackground,
-        key: 'hero-background',
-    }];
-
-const benefits = [
-    { number: '01', title: 'Considered stays', detail: 'Handpicked places worth the journey.' },
-    { number: '02', title: 'Clear, honest pricing', detail: 'The price you see is the price you pay.' },
-    { number: '03', title: 'Here when you need us', detail: 'Real help, whenever your plans change.' },
-];
-
-const events = [
-    {
-        title: 'A day made for two',
-        type: 'WEDDINGS & CELEBRATIONS',
-        location: 'Bali, Indonesia',
-        image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000&auto=format&fit=crop',
-        alt: 'An elegant wedding reception beneath a canopy',
-    },
-    {
-        title: 'Room for big ideas',
-        type: 'MEETINGS & GATHERINGS',
-        location: 'New York, USA',
-        image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000&auto=format&fit=crop',
-        alt: 'A bright conference space set up for an event',
-    },
-];
 
 const Home = () => {
     const [hotels, setHotels] = useState([]);
@@ -107,7 +30,14 @@ const Home = () => {
     return (
         <div className="bg-brandNavy min-h-screen font-sans">
             {/* HERO SECTION */}
-            <header className="relative h-[85vh] flex items-center justify-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+            <header 
+                className="relative h-[85vh] flex items-center justify-center" 
+                style={{ 
+                    backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')", 
+                    backgroundSize: 'cover', 
+                    backgroundPosition: 'center' 
+                }}
+            >
                 <div className="absolute inset-0 bg-brandNavy/70"></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-brandNavy via-transparent to-transparent"></div>
                 
@@ -124,7 +54,7 @@ const Home = () => {
                     </p>
 
                     {/* Floating Search Bar */}
-                    <div className="bg-white p-3 rounded-xl shadow-2xl flex flex-col md:flex-row items-center gap-2 max-w-4xl">
+                    <div className="bg-white p-3 rounded-xl shadow-2xl flex flex-col md:flex-row items-center gap-2 max-w-4xl mx-auto">
                         <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
                             <label className="block text-xs text-gray-500 font-semibold mb-1">Where do you want to stay?</label>
                             <input type="text" placeholder="City, hotel or destination" className="w-full text-sm text-navy outline-none" />
@@ -137,11 +67,12 @@ const Home = () => {
                             <label className="block text-xs text-gray-500 font-semibold mb-1">Guests</label>
                             <input type="text" placeholder="2 Adults - 0 Children" className="w-full text-sm text-navy outline-none" />
                         </div>
-                        <Link to="/hotels" className="bg-gold text-white px-8 py-4 rounded-lg font-semibold hover:bg-goldHover transition w-full md:w-auto text-center">
+                        <Link to="/hotels" className="bg-brandGold text-brandNavy px-8 py-4 rounded-lg font-bold hover:bg-brandGoldLight transition w-full md:w-auto text-center">
                             Search Hotels
                         </Link>
                     </div>
-                </section>
+                </div>
+            </header>
 
             <main className="max-w-7xl mx-auto px-6 py-20">
                 
@@ -209,16 +140,16 @@ const Home = () => {
                                         <div className="flex justify-between items-center pt-4 border-t border-brandGold/20 mt-4">
                                             <div className="text-sm text-gray-500">From <span className="text-xl font-bold text-brandGoldLight">${event.price}</span></div>
                                             
-                                            {/* UPDATED: Link to Event Details */}
+                                            {/* Link to Event Details */}
                                             <Link to={`/events/${event._id}`} className="border border-brandGold text-brandGold px-4 py-2 rounded-md text-xs font-semibold hover:bg-brandGold hover:text-brandNavy transition">
                                                 View Details
                                             </Link>
                                         </div>
                                     </div>
                                 </div>
-                            </Link>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
 
             </main>
