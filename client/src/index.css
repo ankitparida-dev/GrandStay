@@ -71,6 +71,15 @@ footer[id] {
   --accent-color: #dfbd7d;
 }
 
+:root:not([data-theme="dark"]) .text-white:not(button):not([role="button"]) {
+  color: #14251f;
+}
+
+:root:not([data-theme="dark"]) .group .text-white:not(button):not([role="button"]) {
+  color: #fff;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 80%);
+}
+
 :root[data-theme="dark"] body {
   background: radial-gradient(ellipse at 50% 0%, #172019 0%, var(--page-bg) 68%);
   color: var(--text-primary);
@@ -254,11 +263,23 @@ footer[id] {
 
 .site-nav__brand {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 11px;
   color: inherit;
   text-decoration: none;
   line-height: 1;
   flex-shrink: 0;
+}
+
+.site-nav__brand-icon {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+
+.site-nav__brand-copy {
+  display: flex;
+  flex-direction: column;
 }
 
 .site-nav__brand-name {

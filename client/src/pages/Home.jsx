@@ -3,10 +3,43 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 
+const heroImages = import.meta.glob(
+    '../assets/hero-slide-*.{avif,gif,jpg,jpeg,png,webp}',
+    { eager: true, query: '?url', import: 'default' }
+);
+
+const heroSlidesCopy = [
+    { eyebrow: 'A MORE PERSONAL WAY TO GET AWAY', title: ['Somewhere', 'wonderful awaits.'], intro: 'Find the stay that feels like you. Thoughtful hotels, memorable moments, and a little more room to breathe.', caption: 'YOUR NEXT CHAPTER STARTS HERE' },
+    { eyebrow: 'TAKE THE SCENIC ROUTE', title: ['A slower', 'kind of escape.'], intro: 'Trade the everyday for somewhere peaceful, with thoughtful details and time to truly unwind.', caption: 'A LITTLE MORE ROOM TO BREATHE' },
+    { eyebrow: 'FIND YOUR OWN LITTLE PARADISE', title: ['Make room', 'for wonder.'], intro: 'From sunlit coastlines to tucked-away hideaways, your next favorite place is waiting to be found.', caption: 'GO A LITTLE FURTHER' },
+    { eyebrow: 'YOUR NEXT CHAPTER STARTS HERE', title: ['The best days', 'begin somewhere.'], intro: 'Make new memories in a stay that feels like it was made just for you.', caption: 'STAY FOR THE MOMENTS' },
+];
+
+const heroSlides = Object.entries(heroImages)
+    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
+    .slice(0, heroSlidesCopy.length)
+    .map(([path, image], index) => ({ ...heroSlidesCopy[index], image, key: path }));
+
 const Home = () => {
     const [hotels, setHotels] = useState([]);
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+    const currentHeroSlide = heroSlides[activeHeroSlide];
+
+    useEffect(() => {
+        if (heroSlides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return undefined;
+        }
+        const timer = window.setInterval(() => {
+            setActiveHeroSlide(index => (index + 1) % heroSlides.length);
+        }, 6000);
+        return () => window.clearInterval(timer);
+    }, [activeHeroSlide]);
+
+    const showHeroSlide = direction => {
+        setActiveHeroSlide(index => (index + direction + heroSlides.length) % heroSlides.length);
+    };
 
     useEffect(() => {
         const fetchData = async () => {
@@ -28,50 +61,48 @@ const Home = () => {
     }, []);
 
     return (
-        <div className="bg-brandNavy min-h-screen font-sans">
+        <div className="home-page">
             {/* HERO SECTION */}
-            <header 
-                className="relative h-[85vh] flex items-center justify-center" 
-                style={{ 
-                    backgroundImage: "url('https://images.unsplash.com/photo-1542314831-c6a4d1424e81?q=80&w=1920&auto=format&fit=crop')", 
-                    backgroundSize: 'cover', 
-                    backgroundPosition: 'center' 
-                }}
-            >
-                <div className="absolute inset-0 bg-brandNavy/70"></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-brandNavy via-transparent to-transparent"></div>
-                
-                <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-                    <p className="text-brandGold tracking-[0.3em] font-semibold mb-6 text-sm uppercase">Stay • Celebrate • Create Memories</p>
-                    <h1 className="font-serif text-5xl md:text-7xl font-bold leading-tight mb-8">
-                        Extraordinary Stays.<br/>
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-brandGoldLight to-brandGoldDark">
-                            Unforgettable Events.
-                        </span>
+            <header className="home-hero">
+                <div
+                    key={currentHeroSlide.key}
+                    className="home-hero__image"
+                    style={{ backgroundImage: `url("${currentHeroSlide.image}")` }}
+                    aria-hidden="true"
+                />
+                <div className="home-hero__overlay" />
+                <div className="home-hero__content">
+                    <p className="eyebrow home-hero__eyebrow">{currentHeroSlide.eyebrow}</p>
+                    <h1 aria-live="polite">
+                        {currentHeroSlide.title.map((line, index) => (
+                            <span key={line}>{index > 0 && <br />}{line}</span>
+                        ))}
                     </h1>
-                    <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light">
-                        Book the perfect hotel for your next getaway or find the ideal venue for your special event — all in one place.
-                    </p>
-
-                    {/* Floating Search Bar */}
-                    <div className="bg-white p-3 rounded-xl shadow-2xl flex flex-col md:flex-row items-center gap-2 max-w-4xl mx-auto">
-                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Where do you want to stay?</label>
-                            <input type="text" placeholder="City, hotel or destination" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <div className="flex-1 px-4 py-2 border-r border-gray-200 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Check-in - Check-out</label>
-                            <input type="text" placeholder="Apr 26, 2025 - Apr 28, 2025" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <div className="flex-1 px-4 py-2 w-full">
-                            <label className="block text-xs text-gray-500 font-semibold mb-1">Guests</label>
-                            <input type="text" placeholder="2 Adults - 0 Children" className="w-full text-sm text-navy outline-none" />
-                        </div>
-                        <Link to="/hotels" className="bg-brandGold text-brandNavy px-8 py-4 rounded-lg font-bold hover:bg-brandGoldLight transition w-full md:w-auto text-center">
-                            Search Hotels
-                        </Link>
-                    </div>
+                    <p className="home-hero__intro">{currentHeroSlide.intro}</p>
+                    <Link to="/hotels" className="home-button home-button--light">
+                        Explore our stays <span aria-hidden="true">↗</span>
+                    </Link>
                 </div>
+                <p className="home-hero__caption">{currentHeroSlide.caption}</p>
+                {heroSlides.length > 1 && (
+                    <div className="home-hero__controls" aria-label="Hero slides">
+                        <button type="button" className="home-hero__arrow" onClick={() => showHeroSlide(-1)} aria-label="Previous slide">←</button>
+                        <div className="home-hero__dots" aria-label="Choose a slide">
+                            {heroSlides.map((slide, index) => (
+                                <button
+                                    type="button"
+                                    key={slide.key}
+                                    className={`home-hero__dot${index === activeHeroSlide ? ' is-active' : ''}`}
+                                    onClick={() => setActiveHeroSlide(index)}
+                                    aria-label={`Show slide ${index + 1}`}
+                                    aria-current={index === activeHeroSlide ? 'true' : undefined}
+                                />
+                            ))}
+                        </div>
+                        <span className="home-hero__count">{String(activeHeroSlide + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}</span>
+                        <button type="button" className="home-hero__arrow" onClick={() => showHeroSlide(1)} aria-label="Next slide">→</button>
+                    </div>
+                )}
             </header>
 
             <main className="max-w-7xl mx-auto px-6 py-20">
