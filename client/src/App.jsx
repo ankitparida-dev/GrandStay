@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -14,11 +15,25 @@ import Events from './pages/Events';
 import EventDetails from './pages/EventDetails';
 
 function App() {
+  const [theme, setTheme] = useState(() => (
+    window.localStorage.getItem('grandstay-theme') === 'dark' ? 'dark' : 'light'
+  ));
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('grandstay-theme', theme);
+  }, [theme]);
+
   return (
     <AuthProvider>
       <BrowserRouter>
         <div className="flex flex-col min-h-screen bg-brandNavy">
-          <Navbar />
+          <Navbar
+            theme={theme}
+            onToggleTheme={() => setTheme(currentTheme => (
+              currentTheme === 'dark' ? 'light' : 'dark'
+            ))}
+          />
           
           {/* MAIN CONTENT AREA */}
           <main className="flex-grow">
