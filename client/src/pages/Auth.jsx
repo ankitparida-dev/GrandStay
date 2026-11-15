@@ -2,6 +2,7 @@ import { useState, useContext } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google'; // <-- IMPORT GOOGLE LOGIN
 
 const Auth = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -11,6 +12,7 @@ const Auth = () => {
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
 
+    // Standard Email/Password Login & Register
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
@@ -30,6 +32,23 @@ const Auth = () => {
             alert(err.response?.data?.message || "An error occurred");
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    // NEW: Google Login Success Handler
+    const handleGoogleSuccess = async (credentialResponse) => {
+        try {
+            // Send the Google credential to your backend
+            const res = await axios.post('/api/auth/google', {
+                credential: credentialResponse.credential
+            });
+            
+            // Log the user in using your existing context
+            login(res.data.user, res.data.token);
+            navigate('/');
+        } catch (err) {
+            console.error("Google login error:", err);
+            alert("Google Login Failed. Please try again.");
         }
     };
 
@@ -94,7 +113,30 @@ const Auth = () => {
                         ) : (isLogin ? 'Sign In' : 'Create Account')}
                     </button>
                 </form>
-                
+
+                {/* ========================================= */}
+                {/* GOOGLE SIGN-IN SECTION                    */}
+                {/* ========================================= */}
+                <div className="mt-8">
+                    <div className="relative flex items-center justify-center mb-6">
+                        <div className="absolute border-t border-brandGold/20 w-full"></div>
+                        <span className="bg-brandNavyLight px-4 text-xs text-gray-500 uppercase relative z-10">
+                            Or continue with
+                        </span>
+                    </div>
+                    
+                    <div className="flex justify-center">
+                        <GoogleLogin
+                            onSuccess={handleGoogleSuccess}
+                            onError={() => alert('Google Login Failed')}
+                            theme="filled_black"
+                            shape="pill"
+                            text="continue_with"
+                        />
+                    </div>
+                </div>
+                {/* ========================================= */}
+
                 <p className="text-center mt-6 text-sm text-gray-400">
                     {isLogin ? "Don't have an account? " : "Already have an account? "}
                     <button onClick={() => setSearchParams(isLogin ? { mode: 'register' } : {})} className="text-brandGold font-bold hover:text-brandGoldLight transition ml-1">
