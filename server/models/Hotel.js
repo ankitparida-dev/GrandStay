@@ -6,7 +6,10 @@ const hotelSchema = new mongoose.Schema({
     price: { type: Number, required: true },
     image: { type: String, required: true },
     amenities: [{ type: String }],
-    description: { type: String }
+    description: { type: String },
+    // NEW FIELDS FOR MAP
+    latitude: { type: Number },
+    longitude: { type: Number }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Hotel', hotelSchema);
