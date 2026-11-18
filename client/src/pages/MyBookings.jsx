@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const MyBookings = () => {
     const [bookings, setBookings] = useState([]);
@@ -30,6 +31,36 @@ const MyBookings = () => {
         fetchBookings();
     }, [token, navigate]);
 
+    // CALCULATE DATA FOR THE CHART (FIXED MATH)
+    const calculateSpending = () => {
+        const spendingMap = {};
+        
+        const confirmedBookings = bookings.filter(b => b.status === 'confirmed');
+        
+        confirmedBookings.forEach(booking => {
+            const hotelName = booking.hotelId?.name || 'Unknown Hotel';
+            // FIX: Use Number() and Math.abs() to ensure we don't get negative or string concatenation bugs
+            const price = Math.abs(Number(booking.totalPrice)) || 0; 
+
+            if (spendingMap[hotelName]) {
+                spendingMap[hotelName] += price;
+            } else {
+                spendingMap[hotelName] = price;
+            }
+        });
+
+        return Object.keys(spendingMap).map(key => ({
+            name: key,
+            value: spendingMap[key]
+        }));
+    };
+
+    const chartData = calculateSpending();
+    // FIX: Ensure it's a number
+    const totalSpent = chartData.reduce((acc, curr) => acc + Number(curr.value), 0);
+
+    const COLORS = ['#c99e56', '#e6c888', '#b08947', '#8a6d38', '#f5e1b6'];
+
     if (loading) {
         return (
             <div className="bg-brandNavy min-h-screen flex items-center justify-center">
@@ -40,9 +71,65 @@ const MyBookings = () => {
 
     return (
         <div className="bg-brandNavy min-h-screen py-12">
-            <div className="max-w-4xl mx-auto px-4">
+            <div className="max-w-5xl mx-auto px-4">
                 <h1 className="font-serif text-4xl text-white mb-8 border-b border-brandGold/20 pb-4">My Bookings</h1>
 
+                {/* TRAVEL STATS CHART */}
+                {chartData.length > 0 && (
+                    <div className="bg-brandNavyLight border border-brandGold/20 p-8 rounded-xl shadow-lg mb-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        
+                        {/* Text Summary */}
+                        <div>
+                            <h2 className="font-serif text-2xl text-white mb-2">Your Travel Stats</h2>
+                            <p className="text-gray-400 text-sm mb-6">See where you've spent your time and money.</p>
+                            
+                            <div className="bg-brandNavy p-4 rounded-lg border border-brandGold/20 inline-block">
+                                <p className="text-xs text-gray-400 uppercase font-semibold">Total Spent</p>
+                                <p className="text-3xl font-bold text-brandGoldLight">
+                                    ${totalSpent.toFixed(2)}
+                                </p>
+                            </div>
+                            
+                            <p className="mt-4 text-sm text-gray-400">
+                                Across <span className="text-white font-bold">{bookings.filter(b => b.status === 'confirmed').length}</span> confirmed stays.
+                            </p>
+                        </div>
+
+                        {/* The Donut Chart */}
+                        <div className="h-[300px] w-full min-h-[300px] relative">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={chartData}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={60}
+                                        outerRadius={90}
+                                        paddingAngle={5}
+                                        dataKey="value"
+                                        isAnimationActive={true}
+                                    >
+                                        {chartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip 
+                                        formatter={(value) => `$${Number(value).toFixed(2)}`}
+                                        contentStyle={{ backgroundColor: '#0a1128', borderColor: '#c99e56', borderRadius: '8px', color: '#fff' }}
+                                    />
+                                    <Legend 
+                                        verticalAlign="bottom" 
+                                        height={36} 
+                                        iconType="circle"
+                                        wrapperStyle={{ fontSize: '12px', color: '#fff' }}
+                                    />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
+
+                {/* BOOKINGS LIST */}
                 {bookings.length === 0 ? (
                     <div className="bg-brandNavyLight border border-brandGold/20 p-10 rounded-xl shadow-lg text-center">
                         <p className="text-gray-400 text-lg mb-6">You haven't made any bookings yet.</p>
@@ -90,7 +177,7 @@ const MyBookings = () => {
                                         
                                         <div className="flex justify-between items-center border-t border-brandGold/20 pt-4">
                                             <div className="text-sm text-gray-400">
-                                                Total Paid: <span className="text-xl font-bold text-brandGoldLight">${booking.totalPrice}</span>
+                                                Total Paid: <span className="text-xl font-bold text-brandGoldLight">${Math.abs(booking.totalPrice)}</span>
                                             </div>
                                             <div className="text-xs text-gray-500">
                                                 Booked on: {new Date(booking.createdAt).toLocaleDateString()}

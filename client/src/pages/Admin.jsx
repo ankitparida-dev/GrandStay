@@ -4,10 +4,12 @@ import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { io } from "socket.io-client"; 
 import Toast from '../components/Toast'; 
+// IMPORT RECHARTS COMPONENTS
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 const Admin = () => {
     const [data, setData] = useState({ bookings: [], stats: { totalRevenue: 0, totalBookings: 0 } });
-    const [occupancy, setOccupancy] = useState([]); // <-- NEW STATE
+    const [occupancy, setOccupancy] = useState([]); 
     const [loading, setLoading] = useState(true);
     const { user, token } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -17,16 +19,13 @@ const Admin = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState(null);
 
-    // Fetch Data Function
     const fetchAdminData = async () => {
         try {
-            // Fetch Stats
             const res = await axios.get('/api/admin/stats', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setData(res.data);
 
-            // Fetch Occupancy
             const occRes = await axios.get('/api/admin/occupancy', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -42,7 +41,6 @@ const Admin = () => {
         }
     };
 
-    // Auth Check & Initial Fetch
     useEffect(() => {
         if (!token || user?.role !== 'admin') {
             navigate('/');
@@ -51,7 +49,6 @@ const Admin = () => {
         fetchAdminData();
     }, [token, user, navigate]);
 
-    // Socket.IO Listener
     useEffect(() => {
         if (user?.role !== 'admin') return; 
         const socket = io("http://localhost:5000"); 
@@ -67,7 +64,6 @@ const Admin = () => {
         return () => socket.disconnect();
     }, [user]); 
 
-    // Handle Add Hotel
     const handleAddHotel = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
@@ -101,14 +97,8 @@ const Admin = () => {
 
     return (
         <div className="bg-brandNavy min-h-screen py-12 relative">
-            
-            {/* TOAST */}
             {toast && (
-                <Toast 
-                    message={toast.message} 
-                    type={toast.type} 
-                    onClose={() => setToast(null)} 
-                />
+                <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
             )}
 
             <main className="max-w-7xl mx-auto px-4">
@@ -130,39 +120,59 @@ const Admin = () => {
                     </div>
                 </div>
 
-                {/* OCCUPANCY REPORT CHART */}
-                <div className="bg-brandNavyLight border border-brandGold/20 p-6 rounded-xl shadow-lg mb-12">
-                    <h2 className="font-serif text-2xl text-white mb-6 border-b border-brandGold/20 pb-2">Top Performing Hotels (Occupancy)</h2>
+                {/* OCCUPANCY REPORT CHART (RECHARTS) */}
+                <div className="bg-brandNavyLight border border-brandGold/20 p-8 rounded-xl shadow-2xl mb-12">
+                    <div className="flex justify-between items-end mb-8 border-b border-brandGold/20 pb-4">
+                        <div>
+                            <h2 className="font-serif text-2xl text-white">Top Performing Hotels</h2>
+                            <p className="text-xs text-gray-400 mt-1">Based on confirmed bookings</p>
+                        </div>
+                    </div>
                     
                     {occupancy.length === 0 ? (
-                        <p className="text-gray-400">No confirmed bookings yet to generate a report.</p>
+                        <p className="text-gray-400 text-center py-10">No confirmed bookings yet to generate a report.</p>
                     ) : (
-                        <div className="space-y-4">
-                            {occupancy.map((item, index) => {
-                                const maxBookings = occupancy[0].totalBookings;
-                                const percentage = (item.totalBookings / maxBookings) * 100;
-
-                                return (
-                                    <div key={index} className="flex items-center gap-4">
-                                        <div className="w-1/3 text-sm text-gray-300 font-semibold truncate">
-                                            {index + 1}. {item.hotelName}
-                                        </div>
-                                        
-                                        <div className="flex-1 bg-brandNavy rounded-full h-6 overflow-hidden border border-brandGold/20">
-                                            <div 
-                                                className="bg-gradient-to-r from-brandGoldDark to-brandGold h-full rounded-full flex items-center justify-end pr-2 transition-all duration-1000 ease-out"
-                                                style={{ width: `${percentage}%` }}
-                                            >
-                                                <span className="text-xs font-bold text-brandNavy">{item.totalBookings} bookings</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="w-1/4 text-right text-sm text-brandGoldLight font-bold">
-                                            ${item.totalRevenue}
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                        <div className="h-[350px] w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart
+                                    data={occupancy}
+                                    margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+                                >
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#2d3748" vertical={false} />
+                                    <XAxis 
+                                        dataKey="hotelName" 
+                                        stroke="#a0aec0" 
+                                        tick={{ fill: '#a0aec0', fontSize: 12 }} 
+                                        tickLine={false}
+                                        axisLine={{ stroke: '#2d3748' }}
+                                    />
+                                    <YAxis 
+                                        stroke="#a0aec0" 
+                                        tick={{ fill: '#a0aec0', fontSize: 12 }} 
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                    <Tooltip 
+                                        cursor={{ fill: 'rgba(201, 158, 86, 0.1)' }}
+                                        contentStyle={{ backgroundColor: '#0a1128', borderColor: '#c99e56', borderRadius: '8px', color: '#fff' }}
+                                        itemStyle={{ color: '#c99e56' }}
+                                        formatter={(value, name) => {
+                                            if (name === 'totalBookings') return [value, 'Bookings'];
+                                            if (name === 'totalRevenue') return [`$${value}`, 'Revenue'];
+                                            return [value, name];
+                                        }}
+                                    />
+                                    <Bar 
+                                        dataKey="totalBookings" 
+                                        radius={[4, 4, 0, 0]} 
+                                        maxBarSize={60}
+                                    >
+                                        {occupancy.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill="#c99e56" />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
                         </div>
                     )}
                 </div>
