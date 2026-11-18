@@ -1,17 +1,19 @@
 const Booking = require('../models/Booking');
 
-// Get all bookings and revenue stats for the dashboard
+// ==========================================
+// 1. GET ADMIN STATS (Revenue & Bookings)
+// ==========================================
 exports.getAdminStats = async (req, res) => {
     try {
-        // 1. Fetch all bookings (populate user name and hotel name)
+        // Fetch all bookings (populate user name and hotel name)
         const bookings = await Booking.find()
             .populate('userId', 'name email')
             .populate('hotelId', 'name location')
-            .sort({ createdAt: -1 }); // Newest first
+            .sort({ createdAt: -1 });
 
-        // 2. Use MongoDB Aggregation to calculate total revenue and bookings
+        // Use MongoDB Aggregation to calculate total revenue and bookings
         const stats = await Booking.aggregate([
-            { $match: { status: 'confirmed' } }, // Only count confirmed bookings
+            { $match: { status: 'confirmed' } },
             {
                 $group: {
                     _id: null,
@@ -27,5 +29,48 @@ exports.getAdminStats = async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: "Error fetching admin stats", error: error.message });
+    }
+};
+
+// ==========================================
+// 2. GET OCCUPANCY REPORT (Top Performing Hotels)
+// ==========================================
+exports.getOccupancyReport = async (req, res) => {
+    try {
+        const occupancy = await Booking.aggregate([
+            // 1. Only look at confirmed bookings
+            { $match: { status: 'confirmed' } },
+            // 2. Group by hotelId and count the bookings & revenue
+            { 
+                $group: { 
+                    _id: '$hotelId', 
+                    totalBookings: { $sum: 1 },
+                    totalRevenue: { $sum: '$totalPrice' }
+                } 
+            },
+            // 3. Sort by most booked
+            { $sort: { totalBookings: -1 } },
+            // 4. Limit to top 5 hotels
+            { $limit: 5 }
+        ]);
+
+        // 5. Populate the hotel names using the Booking model
+        const populatedOccupancy = await Booking.populate(occupancy, {
+            path: '_id',
+            select: 'name location',
+            model: 'Hotel'
+        });
+
+        // Format the response
+        const report = populatedOccupancy.map(item => ({
+            hotelName: item._id?.name || 'Unknown Hotel',
+            location: item._id?.location || 'Unknown',
+            totalBookings: item.totalBookings,
+            totalRevenue: item.totalRevenue
+        }));
+
+        res.status(200).json(report);
+    } catch (error) {
+        res.status(500).json({ message: "Error generating occupancy report", error: error.message });
     }
 };

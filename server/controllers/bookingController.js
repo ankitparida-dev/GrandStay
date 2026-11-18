@@ -59,7 +59,7 @@ exports.holdBooking = async (req, res) => {
 exports.confirmBooking = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
-        
+
         if (!booking) return res.status(404).json({ message: "Booking hold expired or not found." });
         if (booking.status === 'confirmed') return res.status(400).json({ message: "Already confirmed." });
 
@@ -67,6 +67,33 @@ exports.confirmBooking = async (req, res) => {
         booking.status = 'confirmed';
         booking.holdExpiresAt = undefined; 
         await booking.save();
+
+        // ==========================================
+        // SOCKET.IO REAL-TIME NOTIFICATION
+        // ==========================================
+        try {
+            // 1. Fetch the populated booking to get the hotel and user names
+            const populatedBooking = await Booking.findById(booking._id)
+                .populate('hotelId', 'name')
+                .populate('userId', 'name');
+
+            const io = req.app.get('socketio'); // Get the Socket.IO instance from server.js
+
+            if (io && populatedBooking) {
+                // 2. Emit the event to all connected clients (Admins)
+                io.emit('newBooking', {
+                    message: "New Booking Confirmed!",
+                    hotel: populatedBooking.hotelId?.name || "Unknown Hotel",
+                    user: populatedBooking.userId?.name || "A guest",
+                    date: new Date().toLocaleTimeString()
+                });
+                console.log("🔔 Real-time notification sent to Admin!");
+            }
+        } catch (socketError) {
+            // Log the error but don't crash the booking process if socket fails
+            console.error("Socket Notification Error:", socketError.message);
+        }
+        // ==========================================
 
         res.status(200).json({ message: "Booking confirmed successfully!", booking });
     } catch (error) {

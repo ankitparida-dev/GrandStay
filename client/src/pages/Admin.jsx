@@ -2,18 +2,47 @@ import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
+import { io } from "socket.io-client"; 
+import Toast from '../components/Toast'; 
 
 const Admin = () => {
     const [data, setData] = useState({ bookings: [], stats: { totalRevenue: 0, totalBookings: 0 } });
+    const [occupancy, setOccupancy] = useState([]); // <-- NEW STATE
     const [loading, setLoading] = useState(true);
     const { user, token } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    // State for the new hotel form
     const [formData, setFormData] = useState({ name: '', location: '', price: '', description: '' });
     const [image, setImage] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [toast, setToast] = useState(null);
 
+    // Fetch Data Function
+    const fetchAdminData = async () => {
+        try {
+            // Fetch Stats
+            const res = await axios.get('/api/admin/stats', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setData(res.data);
+
+            // Fetch Occupancy
+            const occRes = await axios.get('/api/admin/occupancy', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setOccupancy(occRes.data);
+
+            setLoading(false);
+        } catch (err) {
+            console.error(err);
+            setLoading(false);
+            if (err.response?.status === 401 || err.response?.status === 403) {
+                navigate('/auth');
+            }
+        }
+    };
+
+    // Auth Check & Initial Fetch
     useEffect(() => {
         if (!token || user?.role !== 'admin') {
             navigate('/');
@@ -22,19 +51,23 @@ const Admin = () => {
         fetchAdminData();
     }, [token, user, navigate]);
 
-    const fetchAdminData = async () => {
-        try {
-            const res = await axios.get('/api/admin/stats', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setData(res.data);
-            setLoading(false);
-        } catch (err) {
-            console.error(err);
-            setLoading(false);
-        }
-    };
+    // Socket.IO Listener
+    useEffect(() => {
+        if (user?.role !== 'admin') return; 
+        const socket = io("http://localhost:5000"); 
 
+        socket.on("newBooking", (payload) => {
+            setToast({
+                message: `${payload.hotel} booked by ${payload.user}`,
+                type: 'success'
+            });
+            fetchAdminData(); 
+        });
+
+        return () => socket.disconnect();
+    }, [user]); 
+
+    // Handle Add Hotel
     const handleAddHotel = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
@@ -56,7 +89,7 @@ const Admin = () => {
             alert("Hotel added successfully!");
             setFormData({ name: '', location: '', price: '', description: '' });
             setImage(null);
-            fetchAdminData();
+            fetchAdminData(); 
         } catch (err) {
             alert(err.response?.data?.message || "Failed to add hotel");
         } finally {
@@ -67,12 +100,22 @@ const Admin = () => {
     if (loading) return <div className="bg-brandNavy min-h-screen text-brandGold text-center py-20 text-xl font-serif">Loading Admin Data...</div>;
 
     return (
-        <div className="bg-brandNavy min-h-screen py-12">
+        <div className="bg-brandNavy min-h-screen py-12 relative">
+            
+            {/* TOAST */}
+            {toast && (
+                <Toast 
+                    message={toast.message} 
+                    type={toast.type} 
+                    onClose={() => setToast(null)} 
+                />
+            )}
+
             <main className="max-w-7xl mx-auto px-4">
                 <h1 className="font-serif text-4xl text-white mb-8 border-b border-brandGold/20 pb-4">Admin Dashboard</h1>
 
                 {/* STATS CARDS */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     <div className="bg-brandNavyLight border border-brandGold/20 p-6 rounded-xl shadow-lg">
                         <p className="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-2">Total Revenue</p>
                         <h2 className="text-4xl font-bold text-brandGoldLight">${data.stats.totalRevenue}</h2>
@@ -83,8 +126,45 @@ const Admin = () => {
                     </div>
                     <div className="bg-brandNavyLight border border-brandGold/20 p-6 rounded-xl shadow-lg">
                         <p className="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-2">System Status</p>
-                        <h2 className="text-2xl font-bold text-green-400 mt-2">🟢 Online</h2>
+                        <h2 className="text-2xl font-bold text-green-400 mt-2">🟢 Online & Live</h2>
                     </div>
+                </div>
+
+                {/* OCCUPANCY REPORT CHART */}
+                <div className="bg-brandNavyLight border border-brandGold/20 p-6 rounded-xl shadow-lg mb-12">
+                    <h2 className="font-serif text-2xl text-white mb-6 border-b border-brandGold/20 pb-2">Top Performing Hotels (Occupancy)</h2>
+                    
+                    {occupancy.length === 0 ? (
+                        <p className="text-gray-400">No confirmed bookings yet to generate a report.</p>
+                    ) : (
+                        <div className="space-y-4">
+                            {occupancy.map((item, index) => {
+                                const maxBookings = occupancy[0].totalBookings;
+                                const percentage = (item.totalBookings / maxBookings) * 100;
+
+                                return (
+                                    <div key={index} className="flex items-center gap-4">
+                                        <div className="w-1/3 text-sm text-gray-300 font-semibold truncate">
+                                            {index + 1}. {item.hotelName}
+                                        </div>
+                                        
+                                        <div className="flex-1 bg-brandNavy rounded-full h-6 overflow-hidden border border-brandGold/20">
+                                            <div 
+                                                className="bg-gradient-to-r from-brandGoldDark to-brandGold h-full rounded-full flex items-center justify-end pr-2 transition-all duration-1000 ease-out"
+                                                style={{ width: `${percentage}%` }}
+                                            >
+                                                <span className="text-xs font-bold text-brandNavy">{item.totalBookings} bookings</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="w-1/4 text-right text-sm text-brandGoldLight font-bold">
+                                            ${item.totalRevenue}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -112,7 +192,7 @@ const Admin = () => {
                     {/* BOOKINGS TABLE */}
                     <div className="lg:col-span-2 bg-brandNavyLight border border-brandGold/20 rounded-xl shadow-lg overflow-hidden">
                         <div className="p-6 border-b border-brandGold/20">
-                            <h2 className="font-serif text-2xl text-white">All Bookings</h2>
+                            <h2 className="font-serif text-2xl text-white">All Bookings (Live)</h2>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
