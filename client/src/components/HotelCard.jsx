@@ -1,29 +1,37 @@
 import { Link } from 'react-router-dom';
+import grandstayIcon from '../assets/grandstay-icon.png';
 
 const HotelCard = ({ hotel }) => {
     return (
-        <div className="bg-brandNavyLight border border-brandGold/20 rounded-xl overflow-hidden group hover:border-brandGold/60 hover:shadow-[0_0_30px_rgba(201,158,86,0.15)] transition-all duration-500">
-            <div className="relative overflow-hidden h-56">
-                <img src={hotel.image} alt={hotel.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-brandNavyLight to-transparent opacity-90"></div>
-                <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                    <h3 className="font-serif text-2xl text-white font-semibold">{hotel.name}</h3>
-                    <div className="bg-brandGold text-brandNavy text-xs font-bold px-2 py-1 rounded shadow-lg">★ 5</div>
-                </div>
+        <article className="hotel-card hotel-card--luxury">
+            <div className="hotel-card__image-wrap">
+                <img src={hotel.image} alt={hotel.name} className="hotel-card__image" />
+                <div className="hotel-card__rating"><span>★</span> 5.0</div>
             </div>
-            <div className="p-6">
-                <p className="text-gray-400 text-sm mb-6 flex items-center gap-2">📍 {hotel.location}</p>
-                <div className="flex justify-between items-center pt-4 border-t border-brandGold/20">
-                    <div>
-                        <span className="text-sm text-gray-500">From</span>
-                        <div className="text-2xl font-bold text-brandGoldLight">${hotel.price} <span className="text-xs font-normal text-gray-500">/ night</span></div>
+            <div className="hotel-card__body">
+                <img src={grandstayIcon} alt="GrandStay" className="hotel-card__lotus" />
+                <div className="hotel-card__title-row">
+                    <h3 className="hotel-card__title">{hotel.name}</h3>
+                </div>
+                <p className="hotel-card__subtitle">HOTEL &amp; RESORT</p>
+                <div className="hotel-card__divider" />
+                <p className="hotel-card__location">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5Z"/>
+                    </svg>
+                    {hotel.location}
+                </p>
+                <div className="hotel-card__footer">
+                    <div className="hotel-card__price">
+                        <span className="hotel-card__price-value">${hotel.price}</span>
+                        <span> / night</span>
                     </div>
-                    <Link to={`/details/${hotel._id}`} className="border border-brandGold text-brandGold hover:bg-brandGold hover:text-brandNavy px-5 py-2 rounded text-sm font-semibold transition-colors duration-300">
-                        Book Now
+                    <Link to={`/details/${hotel._id}#booking`} className="hotel-card__book">
+                        Book Now <span aria-hidden="true">→</span>
                     </Link>
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 

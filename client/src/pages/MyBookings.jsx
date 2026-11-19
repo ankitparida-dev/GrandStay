@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import grandstayIcon from '../assets/grandstay-icon.png';
 
 const MyBookings = () => {
     const [bookings, setBookings] = useState([]);
@@ -138,53 +139,65 @@ const MyBookings = () => {
                         </Link>
                     </div>
                 ) : (
-                    <div className="space-y-6">
+                    <div className="bookings-list">
                         {bookings.map((booking) => {
                             const hotel = booking.hotelId || { name: "Hotel Removed", location: "Unknown", image: "" };
-                            
+                            const statusClass = booking.status === 'confirmed'
+                                ? 'booking-card__status--confirmed'
+                                : booking.status === 'held'
+                                    ? 'booking-card__status--held'
+                                    : 'booking-card__status--cancelled';
+
                             return (
-                                <div key={booking._id} className="bg-brandNavyLight border border-brandGold/20 rounded-xl shadow-lg flex flex-col md:flex-row overflow-hidden hover:border-brandGold/50 transition-colors">
-                                    <img 
-                                        src={hotel.image} 
-                                        alt={hotel.name} 
-                                        className="w-full md:w-64 h-48 md:h-auto object-cover" 
-                                    />
-                                    <div className="p-6 flex-1 flex flex-col justify-between">
-                                        <div>
-                                            <div className="flex justify-between items-start mb-2">
-                                                <h3 className="font-serif text-2xl text-white font-semibold">{hotel.name}</h3>
-                                                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
-                                                    booking.status === 'confirmed' ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 
-                                                    booking.status === 'held' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' : 
-                                                    'bg-red-500/20 text-red-400 border border-red-500/30'
-                                                }`}>
-                                                    {booking.status}
-                                                </span>
+                                <article key={booking._id} className="booking-card">
+                                    <div className="booking-card__image-wrap">
+                                        {hotel.image ? (
+                                            <img src={hotel.image} alt={hotel.name} className="booking-card__image" />
+                                        ) : (
+                                            <div className="booking-card__image booking-card__image--fallback" />
+                                        )}
+                                        <span className={`booking-card__status ${statusClass}`}>{booking.status}</span>
+                                    </div>
+                                    <div className="booking-card__details">
+                                        <img src={grandstayIcon} alt="GrandStay" className="booking-card__lotus" />
+                                        <h2>{hotel.name}</h2>
+                                        <p className="booking-card__subtitle">HOTEL &amp; RESORT</p>
+                                        <div className="booking-card__divider" />
+                                        <p className="booking-card__location">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5Z"/>
+                                            </svg>
+                                            <span>{hotel.location}</span>
+                                        </p>
+                                        <div className="booking-card__meta">
+                                            <div>
+                                                <span>Check-in</span>
+                                                <time>{new Date(booking.checkIn).toLocaleDateString()}</time>
                                             </div>
-                                            <p className="text-sm text-brandGold mb-4">📍 {hotel.location}</p>
-                                            
-                                            <div className="grid grid-cols-2 gap-4 text-sm text-gray-300 mb-4">
-                                                <div>
-                                                    <span className="block text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Check-in</span>
-                                                    {new Date(booking.checkIn).toLocaleDateString()}
-                                                </div>
-                                                <div>
-                                                    <span className="block text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Check-out</span>
-                                                    {new Date(booking.checkOut).toLocaleDateString()}
-                                                </div>
+                                            <div>
+                                                <span>Check-out</span>
+                                                <time>{new Date(booking.checkOut).toLocaleDateString()}</time>
+                                            </div>
+                                            <div>
+                                                <span>Booked on</span>
+                                                <time>{new Date(booking.createdAt).toLocaleDateString()}</time>
                                             </div>
                                         </div>
-                                        
-                                        <div className="flex justify-between items-center border-t border-brandGold/20 pt-4">
-                                            <div className="text-sm text-gray-400">
-                                                Total Paid: <span className="text-xl font-bold text-brandGoldLight">${Math.abs(booking.totalPrice)}</span>
+                                        <div className="booking-card__price-row">
+                                            <div className="booking-card__price">
+                                                <span>${Math.abs(Number(booking.totalPrice) || 0).toLocaleString()}</span>
+                                                <small>/ Total</small>
                                             </div>
-                                            <div className="text-xs text-gray-500">
-                                                Booked on: {new Date(booking.createdAt).toLocaleDateString()}
-                                            </div>
+                                            {hotel._id ? (
+                                                <Link to={`/details/${hotel._id}`} className="booking-card__button">
+                                                    VIEW STAY <span aria-hidden="true">→</span>
+                                                </Link>
+                                            ) : (
+                                                <span className="booking-card__button booking-card__button--disabled">VIEW STAY <span aria-hidden="true">→</span></span>
+                                            )}
                                         </div>
                                     </div>
-                                </div>
+                                </article>
                             );
                         })}
                     </div>
