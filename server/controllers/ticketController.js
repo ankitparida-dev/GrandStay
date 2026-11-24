@@ -1,8 +1,9 @@
-const Ticket = require('../models/Ticket');
+const Ticket = require('../models/ticket');
 const Event = require('../models/Event');
 const crypto = require('crypto');
 
-// 1. Create a Ticket Booking
+// @desc    Book an event ticket
+// @route   POST /api/tickets
 exports.bookTicket = async (req, res) => {
     try {
         const { eventId, quantity } = req.body;
@@ -11,6 +12,7 @@ exports.bookTicket = async (req, res) => {
         const event = await Event.findById(eventId);
         if (!event) return res.status(404).json({ message: "Event not found" });
 
+        // Calculate total price based on quantity
         const totalPrice = event.price * quantity;
         
         // Generate a unique ticket code (e.g., TICK-1234ABCD)
@@ -30,7 +32,8 @@ exports.bookTicket = async (req, res) => {
     }
 };
 
-// 2. Get My Tickets
+// @desc    Get logged-in user's tickets
+// @route   GET /api/tickets/my-tickets
 exports.getMyTickets = async (req, res) => {
     try {
         const tickets = await Ticket.find({ userId: req.user.id })
@@ -40,4 +43,4 @@ exports.getMyTickets = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: "Error fetching tickets", error: error.message });
     }
-}; 
+};

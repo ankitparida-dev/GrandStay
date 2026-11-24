@@ -65,7 +65,7 @@ const Auth = () => {
                 <p className="text-center text-gray-400 mb-8 text-sm">
                     {isLogin ? 'Enter your details to access your account' : 'Create an account to start booking'}
                 </p>
-                
+
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {!isLogin && (
                         <div>
@@ -99,7 +99,7 @@ const Auth = () => {
                             className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold focus:ring-1 focus:ring-brandGold transition-all disabled:opacity-50" 
                         />
                     </div>
-                    
+
                     <button 
                         type="submit" 
                         disabled={isLoading} 

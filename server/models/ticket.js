@@ -6,7 +6,7 @@ const ticketSchema = new mongoose.Schema({
     quantity: { type: Number, required: true, default: 1 },
     totalPrice: { type: Number, required: true },
     status: { type: String, enum: ['confirmed', 'cancelled'], default: 'confirmed' },
-    ticketCode: { type: String, required: true, unique: true } // For QR code later
+    ticketCode: { type: String, required: true, unique: true } 
 }, { timestamps: true });
 
-module.exports = mongoose.model('Ticket', ticketSchema); 
+module.exports = mongoose.model('Ticket', ticketSchema);

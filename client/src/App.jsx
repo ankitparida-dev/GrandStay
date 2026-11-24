@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -13,31 +12,16 @@ import Admin from './pages/Admin';
 import MyBookings from './pages/MyBookings';
 import Events from './pages/Events';
 import EventDetails from './pages/EventDetails';
+import MyTickets from './pages/MyTickets'; // <-- NEW IMPORT
 
 function App() {
-  const [theme, setTheme] = useState(() => (
-    window.localStorage.getItem('grandstay-theme') === 'dark' ? 'dark' : 'light'
-  ));
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('grandstay-theme', theme);
-  }, [theme]);
-
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="flex flex-col min-h-screen bg-brandNavy">
-          <Navbar
-            theme={theme}
-            onToggleTheme={() => setTheme(currentTheme => (
-              currentTheme === 'dark' ? 'light' : 'dark'
-            ))}
-          />
+        <div className="flex flex-col min-h-screen">
+          <Navbar />
           
-          {/* MAIN CONTENT AREA */}
           <main className="flex-grow">
-            {/* ROUTES MUST BE INSIDE THE ROUTES TAG */}
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/hotels" element={<Hotels />} />
@@ -47,6 +31,9 @@ function App() {
               <Route path="/my-bookings" element={<MyBookings />} />
               <Route path="/events" element={<Events />} />
               <Route path="/events/:id" element={<EventDetails />} />
+              
+              {/* NEW ROUTE FOR TICKETS */}
+              <Route path="/my-tickets" element={<MyTickets />} />
             </Routes>
           </main>
 

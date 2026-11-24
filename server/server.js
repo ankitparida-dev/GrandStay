@@ -9,12 +9,11 @@ const mongoose = require('mongoose');
 const path = require('path'); 
 const startCLI = require('./utils/cli');
 
-
 // ==========================================
 // NEW IMPORTS FOR SOCKET.IO
 // ==========================================
-const http = require('http'); // <-- ADDED
-const { Server } = require('socket.io'); // <-- ADDED
+const http = require('http'); 
+const { Server } = require('socket.io'); 
 
 dotenv.config();
 const app = express();
@@ -62,6 +61,7 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
+const ticketRoutes = require('./routes/ticketroutes'); // <-- NEW IMPORT
 
 app.use('/api/auth', authRoutes);
 app.use('/api/hotels', hotelRoutes);
@@ -69,6 +69,7 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/tickets', ticketRoutes); // <-- NEW ROUTE
 
 // Global Error Handler
 app.use((err, req, res, next) => {
