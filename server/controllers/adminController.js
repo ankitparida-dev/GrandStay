@@ -1,4 +1,5 @@
 const Booking = require('../models/Booking');
+const Ticket = require('../models/ticket');
 
 // ==========================================
 // 1. GET ADMIN STATS (Revenue & Bookings)
@@ -72,5 +73,18 @@ exports.getOccupancyReport = async (req, res) => {
         res.status(200).json(report);
     } catch (error) {
         res.status(500).json({ message: "Error generating occupancy report", error: error.message });
+    }
+};
+
+exports.getEventTickets = async (req, res) => {
+    try {
+        const tickets = await Ticket.find()
+            .populate('userId', 'name email')
+            .populate('eventId', 'name location date')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json(tickets);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching event tickets", error: error.message });
     }
 };

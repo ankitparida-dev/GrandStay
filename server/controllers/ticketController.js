@@ -26,6 +26,23 @@ exports.bookTicket = async (req, res) => {
             ticketCode
         });
 
+        try {
+            const io = req.app.get('socketio');
+            if (io) {
+                const populatedTicket = await Ticket.findById(newTicket._id)
+                    .populate('userId', 'name')
+                    .populate('eventId', 'name');
+
+                io.emit('newTicket', {
+                    event: populatedTicket?.eventId?.name || event.name,
+                    user: populatedTicket?.userId?.name || 'A guest',
+                    quantity: newTicket.quantity
+                });
+            }
+        } catch (socketError) {
+            console.error("Event Ticket Notification Error:", socketError.message);
+        }
+
         res.status(201).json({ message: "Tickets booked successfully!", ticket: newTicket });
     } catch (error) {
         res.status(500).json({ message: "Error booking ticket", error: error.message });

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getAdminStats, getOccupancyReport } = require('../controllers/adminController');
+const { getAdminStats, getOccupancyReport, getEventTickets } = require('../controllers/adminController');
 const authMiddleware = require('../middleware/authMiddleware');
 const adminMiddleware = require('../middleware/adminMiddleware');
 const upload = require('../middleware/uploadMiddleware');
@@ -11,6 +11,7 @@ router.get('/stats', authMiddleware, adminMiddleware, getAdminStats);
 
 // 2. Occupancy Report Route
 router.get('/occupancy', authMiddleware, adminMiddleware, getOccupancyReport);
+router.get('/tickets', authMiddleware, adminMiddleware, getEventTickets);
 
 // 3. Add Hotel Route (With Multer)
 router.post('/add-hotel', authMiddleware, adminMiddleware, upload.single('image'), async (req, res) => {
@@ -31,6 +32,18 @@ router.post('/add-hotel', authMiddleware, adminMiddleware, upload.single('image'
             image: imageUrl,
             amenities: ["WiFi", "Pool"] 
         });
+
+        try {
+            const io = req.app.get('socketio');
+            if (io) {
+                io.emit('newHotel', {
+                    hotel: newHotel.name,
+                    message: `New hotel added: ${newHotel.name}`
+                });
+            }
+        } catch (socketError) {
+            console.error("Hotel Notification Error:", socketError.message);
+        }
 
         res.status(201).json({ message: "Hotel added successfully", hotel: newHotel });
     } catch (error) {
