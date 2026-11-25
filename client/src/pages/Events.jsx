@@ -49,9 +49,9 @@ const Events = () => {
                             placeholder="Search by event or city..." 
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
-                            className="bg-brandNavyLight border border-brandGold/30 text-white rounded-md px-4 py-2 w-full md:w-80 focus:outline-none focus:border-brandGold focus:ring-1 focus:ring-brandGold transition"
+                            className="discovery-search-input w-full md:w-80"
                         />
-                        <button type="submit" className="bg-brandGold text-brandNavy px-6 py-2 rounded-md font-bold hover:bg-brandGoldLight transition">
+                        <button type="submit" className="discovery-search-submit">
                             Search
                         </button>
                     </form>

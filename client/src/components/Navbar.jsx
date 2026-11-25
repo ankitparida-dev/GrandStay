@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useContext, useLayoutEffect, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 
@@ -11,6 +11,8 @@ const Navbar = () => {
 
     useLayoutEffect(() => {
         document.documentElement.dataset.theme = theme;
+        document.documentElement.style.backgroundColor = theme === 'light' ? '#fff' : '';
+        document.body.style.background = theme === 'light' ? '#fff' : '';
         window.localStorage.setItem('grandstay-theme', theme);
     }, [theme]);
 
@@ -24,35 +26,38 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="bg-brandNavy/95 backdrop-blur-md border-b border-brandGold/20 sticky top-0 z-50">
+        <nav
+            className={`${theme === 'light' ? 'bg-white/95' : 'bg-brandNavy/95'} backdrop-blur-md border-b border-brandGold/20 sticky top-0 z-50`}
+            style={theme === 'light' ? { backgroundColor: '#fff' } : undefined}
+        >
             <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
                 
                 {/* Logo */}
                 <Link to="/" className="flex items-center gap-3">
                     <img src="/logo.png" alt="GrandStay Logo" className="h-12 w-auto" />
                     <div className="hidden sm:block">
-                        <span className="font-serif text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-brandGoldLight to-brandGold block leading-tight">
+                        <span className="font-serif text-2xl font-bold text-gold block leading-tight">
                             GrandStay
                         </span>
-                        <span className="text-[9px] tracking-[0.2em] text-brandGold uppercase block">Hotels & Events</span>
+                        <span className="text-[9px] tracking-[0.2em] text-gold uppercase block">Hotels & Events</span>
                     </div>
                 </Link>
 
                 {/* Links */}
-                <ul className="hidden md:flex space-x-6 text-sm font-medium text-gray-300">
-                    <li><Link to="/" className="hover:text-brandGold transition-colors">Home</Link></li>
-                    <li><Link to="/hotels" className="hover:text-brandGold transition-colors">Hotels</Link></li>
-                    <li><Link to="/events" className="hover:text-brandGold transition-colors">Events</Link></li>
+                <ul className={`hidden md:flex space-x-6 text-sm font-medium ${theme === 'light' ? 'text-black' : 'text-gray-300'}`}>
+                    <li><NavLink to="/" className="navbar-link">Home</NavLink></li>
+                    <li><NavLink to="/hotels" className="navbar-link">Hotels</NavLink></li>
+                    <li><NavLink to="/events" className="navbar-link">Events</NavLink></li>
 
                     {/* User Links (Only visible if logged in) */}
                     {user && (
                         <>
-                            <li><Link to="/my-bookings" className="hover:text-brandGold transition-colors">My Bookings</Link></li>
-                            <li><Link to="/my-tickets" className="hover:text-brandGold transition-colors">My Tickets</Link></li>
+                            <li><NavLink to="/my-bookings" className="navbar-link">My Bookings</NavLink></li>
+                            <li><NavLink to="/my-tickets" className="navbar-link">My Tickets</NavLink></li>
                         </>
                     )}
 
-                    <li><Link to="/admin" className="hover:text-brandGold transition-colors">Admin</Link></li>
+                    <li><NavLink to="/admin" className="navbar-link">Admin</NavLink></li>
                 </ul>
 
                 {/* Auth */}
@@ -78,8 +83,8 @@ const Navbar = () => {
                     </button>
                     {user ? (
                         <>
-                            <span className="text-sm text-gray-400 hidden md:block">
-                                Hi, <span className="text-brandGold font-semibold">{user.name}</span>
+                            <span className={`text-sm hidden md:block ${theme === 'light' ? 'text-black' : 'text-gray-400'}`}>
+                                Hi, <span className={`${theme === 'light' ? 'text-black' : 'text-brandGold'} font-semibold`}>{user.name}</span>
                             </span>
                             <button onClick={handleLogout} className="text-sm border border-brandGold/50 text-brandGold hover:bg-brandGold hover:text-brandNavy px-4 py-2 rounded-md transition-all">
                                 Logout
