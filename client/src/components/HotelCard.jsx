@@ -1,11 +1,18 @@
 import { Link } from 'react-router-dom';
 import grandstayIcon from '../assets/grandstay-icon.png';
+import fallbackHotelImage from '../assets/hero-slide-2.png';
 
 const HotelCard = ({ hotel }) => {
     return (
         <article className="hotel-card hotel-card--luxury">
             <div className="hotel-card__image-wrap">
-                <img src={hotel.image} alt={hotel.name} className="hotel-card__image" />
+                <img
+                    src={hotel.image || fallbackHotelImage}
+                    alt={hotel.name}
+                    className="hotel-card__image"
+                    loading="lazy"
+                    onError={(e) => { e.currentTarget.src = fallbackHotelImage; }}
+                />
                 <div className="hotel-card__rating"><span>★</span> 5.0</div>
             </div>
             <div className="hotel-card__body">

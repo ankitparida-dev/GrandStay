@@ -47,22 +47,26 @@ const Hotels = () => {
                         <form onSubmit={handleSearchSubmit} className="flex w-full md:w-auto gap-2">
                             <input 
                                 type="text" placeholder="Search by city..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
-                                className="bg-brandNavyLight border border-brandGold/30 text-white rounded-md px-4 py-2 w-full md:w-64 focus:outline-none focus:border-brandGold transition"
+                                className="discovery-search-input w-full md:w-64"
                             />
-                            <button type="submit" className="bg-brandGold text-brandNavy px-6 py-2 rounded-md font-bold hover:bg-brandGoldLight transition">Search</button>
+                            <button type="submit" className="discovery-search-submit">Search</button>
                         </form>
 
                         {/* View Toggle */}
-                        <div className="flex bg-brandNavyLight border border-brandGold/30 rounded-md overflow-hidden">
+                        <div className="hotel-view-toggle">
                             <button 
+                                type="button"
+                                aria-pressed={viewMode === 'list'}
                                 onClick={() => setViewMode('list')}
-                                className={`px-4 py-2 text-sm font-semibold transition ${viewMode === 'list' ? 'bg-brandGold text-brandNavy' : 'text-gray-400 hover:text-white'}`}
+                                className={`hotel-view-button ${viewMode === 'list' ? 'is-active' : ''}`}
                             >
                                 List View
                             </button>
                             <button 
+                                type="button"
+                                aria-pressed={viewMode === 'map'}
                                 onClick={() => setViewMode('map')}
-                                className={`px-4 py-2 text-sm font-semibold transition ${viewMode === 'map' ? 'bg-brandGold text-brandNavy' : 'text-gray-400 hover:text-white'}`}
+                                className={`hotel-view-button ${viewMode === 'map' ? 'is-active' : ''}`}
                             >
                                 Map View
                             </button>
