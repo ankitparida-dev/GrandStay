@@ -9,6 +9,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 const Admin = () => {
     const [data, setData] = useState({ bookings: [], stats: { totalRevenue: 0, totalBookings: 0 } });
+    const [eventTickets, setEventTickets] = useState([]);
     const [occupancy, setOccupancy] = useState([]); 
     const [loading, setLoading] = useState(true);
     const { user, token } = useContext(AuthContext);
@@ -21,15 +22,15 @@ const Admin = () => {
 
     const fetchAdminData = async () => {
         try {
-            const res = await axios.get('/api/admin/stats', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const headers = { Authorization: `Bearer ${token}` };
+            const [res, occRes, ticketsRes] = await Promise.all([
+                axios.get('/api/admin/stats', { headers }),
+                axios.get('/api/admin/occupancy', { headers }),
+                axios.get('/api/admin/tickets', { headers })
+            ]);
             setData(res.data);
-
-            const occRes = await axios.get('/api/admin/occupancy', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
             setOccupancy(occRes.data);
+            setEventTickets(ticketsRes.data);
 
             setLoading(false);
         } catch (err) {
@@ -61,6 +62,22 @@ const Admin = () => {
             fetchAdminData(); 
         });
 
+        socket.on("newHotel", (payload) => {
+            setToast({
+                message: payload.message || `New hotel added: ${payload.hotel}`,
+                type: 'success'
+            });
+            fetchAdminData();
+        });
+
+        socket.on("newTicket", (payload) => {
+            setToast({
+                message: `${payload.event} tickets booked by ${payload.user} (${payload.quantity})`,
+                type: 'success'
+            });
+            fetchAdminData();
+        });
+
         return () => socket.disconnect();
     }, [user]); 
 
@@ -76,16 +93,19 @@ const Admin = () => {
         formPayload.append('image', image);
 
         try {
-            await axios.post('/api/admin/add-hotel', formPayload, {
+            const response = await axios.post('/api/admin/add-hotel', formPayload, {
                 headers: { 
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'multipart/form-data' 
                 }
             });
-            alert("Hotel added successfully!");
             setFormData({ name: '', location: '', price: '', description: '' });
             setImage(null);
-            fetchAdminData(); 
+            setToast({
+                message: `New hotel added: ${response.data.hotel.name}`,
+                type: 'success'
+            });
+            fetchAdminData();
         } catch (err) {
             alert(err.response?.data?.message || "Failed to add hotel");
         } finally {
@@ -238,6 +258,54 @@ const Admin = () => {
                                                     'bg-red-500/20 text-red-400 border border-red-500/30'
                                                 }`}>
                                                     {booking.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-3 bg-brandNavyLight border border-brandGold/20 rounded-xl shadow-lg overflow-hidden">
+                        <div className="p-6 border-b border-brandGold/20">
+                            <h2 className="font-serif text-2xl text-white">Event Ticket Sales (Live)</h2>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-brandNavy text-gray-400 text-xs uppercase tracking-wider">
+                                        <th className="p-4 font-semibold">Guest</th>
+                                        <th className="p-4 font-semibold">Event</th>
+                                        <th className="p-4 font-semibold">Event Date</th>
+                                        <th className="p-4 font-semibold">Tickets</th>
+                                        <th className="p-4 font-semibold">Total</th>
+                                        <th className="p-4 font-semibold">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {eventTickets.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="6" className="p-6 text-center text-gray-400">No event ticket sales yet.</td>
+                                        </tr>
+                                    ) : eventTickets.map((ticket) => (
+                                        <tr key={ticket._id} className="border-b border-brandGold/10 hover:bg-brandNavy/50 transition">
+                                            <td className="p-4">
+                                                <div className="font-semibold text-white">{ticket.userId?.name || 'Deleted User'}</div>
+                                                <div className="text-xs text-gray-500">{ticket.userId?.email}</div>
+                                            </td>
+                                            <td className="p-4">
+                                                <div className="font-semibold text-brandGoldLight">{ticket.eventId?.name || 'Deleted Event'}</div>
+                                                <div className="text-xs text-gray-500">{ticket.eventId?.location}</div>
+                                            </td>
+                                            <td className="p-4 text-sm text-gray-400">
+                                                {ticket.eventId?.date ? new Date(ticket.eventId.date).toLocaleDateString() : '—'}
+                                            </td>
+                                            <td className="p-4 text-white">{ticket.quantity}</td>
+                                            <td className="p-4 font-bold text-white">${ticket.totalPrice}</td>
+                                            <td className="p-4">
+                                                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-green-500/20 text-green-400 border border-green-500/30">
+                                                    {ticket.status}
                                                 </span>
                                             </td>
                                         </tr>
