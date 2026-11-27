@@ -61,7 +61,23 @@ cd client
 npm run dev
 ```
 
-Open the URL printed by Vite (by default, `http://localhost:5173`). The Vite development server proxies `/api` requests to the API at `http://localhost:5000`.
+Open the URL printed by Vite (by default, `http://localhost:5173`). The Vite development server proxies `/api` requests and Socket.IO connections to the API at `http://localhost:5000`.
+
+#### Using two laptops
+
+Run one shared API server so updates and live notifications use the same backend process:
+
+1. On the host laptop, start the API and allow inbound connections to port `5000` on its firewall. Find its LAN IP address (for example, with `ipconfig` on Windows).
+2. On the other laptop, create `client/.env.local` with the host laptop's address:
+
+   ```env
+   VITE_API_PROXY_TARGET=http://192.168.1.10:5000
+   ```
+
+   Replace the example address with the host laptop's actual LAN IP. Restart Vite after changing this file.
+3. Run the frontend on both laptops. The second laptop can run only the frontend; both frontends will send API requests and Socket.IO connections to the host laptop's API.
+
+Running a separate API server on each laptop will not provide cross-laptop live notifications because each Socket.IO server broadcasts only to clients connected to that same server.
 
 ## Available scripts
 

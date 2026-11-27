@@ -52,7 +52,7 @@ const Admin = () => {
 
     useEffect(() => {
         if (user?.role !== 'admin') return; 
-        const socket = io("http://localhost:5000"); 
+        const socket = io();
 
         socket.on("newBooking", (payload) => {
             setToast({
