@@ -55,3 +55,7 @@ Desktop.ini
 # (If you are using a bundler like Vite/Webpack later, add dist/ or build/)
 dist/
 build/
+
+# Ignore CSV data files
+*.csv
+server/data/
