@@ -1,6 +1,5 @@
-// server.js
 const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']); // Fix for MongoDB connection
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
 const cors = require('cors');
@@ -8,40 +7,43 @@ const dotenv = require('dotenv');
 const mongoose = require('mongoose'); 
 const path = require('path'); 
 const startCLI = require('./utils/cli');
-
-// ==========================================
-// NEW IMPORTS FOR SOCKET.IO
-// ==========================================
 const http = require('http'); 
 const { Server } = require('socket.io'); 
+const morgan = require('morgan'); 
+const logger = require('./utils/logger'); 
 
 dotenv.config();
 const app = express();
 
-// Create HTTP server and attach Socket.IO
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-        origin: "http://localhost:5173", // Your React frontend URL
+        origin: "http://localhost:5173",
         methods: ["GET", "POST"]
     }
 });
 
-// Make io accessible in your routes/controllers
 app.set('socketio', io);
 
 // ==========================================
-// 1. DATABASE CONNECTION & ROUTES
+// 1. DATABASE CONNECTION
 // ==========================================
 mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('✅ MongoDB Connected Successfully'))
+    .then(() => logger.info('✅ MongoDB Connected Successfully'))
     .catch((err) => console.error('❌ MongoDB Connection Error:', err.message));
 
+// ==========================================
+// 2. MIDDLEWARE
+// ==========================================
 app.use(cors());
 app.use(express.json());
+
+// WINSTON & MORGAN LOGGING
+app.use(morgan('combined', { stream: { write: message => logger.info(message.trim()) } })); 
+
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Request Logging
+// Request Logging to file (Kept for syllabus requirement)
 app.use((req, res, next) => {
     try {
         if (req.url.startsWith('/api')) {
@@ -54,14 +56,27 @@ app.use((req, res, next) => {
     next();
 });
 
-// Routes
+// ==========================================
+// 3. HEALTH CHECK ENDPOINT
+// ==========================================
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString()
+    });
+});
+
+// ==========================================
+// 4. ROUTING
+// ==========================================
 const authRoutes = require('./routes/authRoutes');
 const hotelRoutes = require('./routes/hotelRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
-const ticketRoutes = require('./routes/ticketroutes'); // <-- NEW IMPORT
+const ticketRoutes = require('./routes/ticketroutes'); // <-- Fixed Typo
 
 app.use('/api/auth', authRoutes);
 app.use('/api/hotels', hotelRoutes);
@@ -69,27 +84,29 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
-app.use('/api/tickets', ticketRoutes); // <-- NEW ROUTE
+app.use('/api/tickets', ticketRoutes);
 
-// Global Error Handler
+// ==========================================
+// 5. GLOBAL ERROR HANDLER
+// ==========================================
 app.use((err, req, res, next) => {
-    console.error("Global Error:", err.message);
+    logger.error(`Global Error: ${err.message}`);
     res.status(500).json({ message: "Something went wrong on the server" });
 });
 
 // ==========================================
-// 2. START SERVER & CLI
+// 6. START SERVER & CLI
 // ==========================================
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => { 
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    logger.info(`🚀 Server running on http://localhost:${PORT}`);
     startCLI(); 
 });
 
 // Socket Connection Listener
 io.on('connection', (socket) => {
-    console.log('🔌 New client connected:', socket.id);
+    logger.info(`🔌 New client connected: ${socket.id}`);
     socket.on('disconnect', () => {
-        console.log('🔌 Client disconnected:', socket.id);
+        logger.info(`🔌 Client disconnected: ${socket.id}`);
     });
 });

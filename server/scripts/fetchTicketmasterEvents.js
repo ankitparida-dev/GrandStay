@@ -4,7 +4,7 @@ dns.setServers(['8.8.8.8', '8.8.4.4']); // Keeps MongoDB connection stable
 
 const axios = require('axios');
 const mongoose = require('mongoose');
-const Event = require('./models/Event');
+const Event = require('../models/Event');
 require('dotenv').config();
 
 // ==========================================

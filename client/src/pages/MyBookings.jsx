@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import grandstayIcon from '../assets/grandstay-icon.png';
 
 const MyBookings = () => {
     const [bookings, setBookings] = useState([]);
@@ -32,17 +31,14 @@ const MyBookings = () => {
         fetchBookings();
     }, [token, navigate]);
 
-    // CALCULATE DATA FOR THE CHART (FIXED MATH)
+    // Calculate Donut Chart Data
     const calculateSpending = () => {
         const spendingMap = {};
-        
         const confirmedBookings = bookings.filter(b => b.status === 'confirmed');
         
         confirmedBookings.forEach(booking => {
             const hotelName = booking.hotelId?.name || 'Unknown Hotel';
-            // FIX: Use Number() and Math.abs() to ensure we don't get negative or string concatenation bugs
             const price = Math.abs(Number(booking.totalPrice)) || 0; 
-
             if (spendingMap[hotelName]) {
                 spendingMap[hotelName] += price;
             } else {
@@ -57,9 +53,7 @@ const MyBookings = () => {
     };
 
     const chartData = calculateSpending();
-    // FIX: Ensure it's a number
     const totalSpent = chartData.reduce((acc, curr) => acc + Number(curr.value), 0);
-
     const COLORS = ['#c99e56', '#e6c888', '#b08947', '#8a6d38', '#f5e1b6'];
 
     if (loading) {
@@ -78,52 +72,27 @@ const MyBookings = () => {
                 {/* TRAVEL STATS CHART */}
                 {chartData.length > 0 && (
                     <div className="bg-brandNavyLight border border-brandGold/20 p-8 rounded-xl shadow-lg mb-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                        
-                        {/* Text Summary */}
                         <div>
                             <h2 className="font-serif text-2xl text-white mb-2">Your Travel Stats</h2>
                             <p className="text-gray-400 text-sm mb-6">See where you've spent your time and money.</p>
-                            
                             <div className="bg-brandNavy p-4 rounded-lg border border-brandGold/20 inline-block">
                                 <p className="text-xs text-gray-400 uppercase font-semibold">Total Spent</p>
-                                <p className="text-3xl font-bold text-brandGoldLight">
-                                    ${totalSpent.toFixed(2)}
-                                </p>
+                                <p className="text-3xl font-bold text-brandGoldLight">${totalSpent.toFixed(2)}</p>
                             </div>
-                            
                             <p className="mt-4 text-sm text-gray-400">
                                 Across <span className="text-white font-bold">{bookings.filter(b => b.status === 'confirmed').length}</span> confirmed stays.
                             </p>
                         </div>
-
-                        {/* The Donut Chart */}
                         <div className="h-[300px] w-full min-h-[300px] relative">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie
-                                        data={chartData}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={60}
-                                        outerRadius={90}
-                                        paddingAngle={5}
-                                        dataKey="value"
-                                        isAnimationActive={true}
-                                    >
+                                    <Pie data={chartData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={5} dataKey="value" isAnimationActive={true}>
                                         {chartData.map((entry, index) => (
                                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                         ))}
                                     </Pie>
-                                    <Tooltip 
-                                        formatter={(value) => `$${Number(value).toFixed(2)}`}
-                                        contentStyle={{ backgroundColor: '#0a1128', borderColor: '#c99e56', borderRadius: '8px', color: '#fff' }}
-                                    />
-                                    <Legend 
-                                        verticalAlign="bottom" 
-                                        height={36} 
-                                        iconType="circle"
-                                        wrapperStyle={{ fontSize: '12px', color: '#fff' }}
-                                    />
+                                    <Tooltip formatter={(value) => `$${Number(value).toFixed(2)}`} contentStyle={{ backgroundColor: '#0a1128', borderColor: '#c99e56', borderRadius: '8px', color: '#fff' }} />
+                                    <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#fff' }} />
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
@@ -139,65 +108,65 @@ const MyBookings = () => {
                         </Link>
                     </div>
                 ) : (
-                    <div className="bookings-list">
+                    <div className="space-y-6">
                         {bookings.map((booking) => {
-                            const hotel = booking.hotelId || { name: "Hotel Removed", location: "Unknown", image: "" };
-                            const statusClass = booking.status === 'confirmed'
-                                ? 'booking-card__status--confirmed'
-                                : booking.status === 'held'
-                                    ? 'booking-card__status--held'
-                                    : 'booking-card__status--cancelled';
-
+                            const hotel = booking.hotelId || { name: "Hotel Removed", location: "Unknown", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945" };
+                            
                             return (
-                                <article key={booking._id} className="booking-card">
-                                    <div className="booking-card__image-wrap">
-                                        {hotel.image ? (
-                                            <img src={hotel.image} alt={hotel.name} className="booking-card__image" />
-                                        ) : (
-                                            <div className="booking-card__image booking-card__image--fallback" />
-                                        )}
-                                        <span className={`booking-card__status ${statusClass}`}>{booking.status}</span>
-                                    </div>
-                                    <div className="booking-card__details">
-                                        <img src={grandstayIcon} alt="GrandStay" className="booking-card__lotus" />
-                                        <h2>{hotel.name}</h2>
-                                        <p className="booking-card__subtitle">HOTEL &amp; RESORT</p>
-                                        <div className="booking-card__divider" />
-                                        <p className="booking-card__location">
-                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                                <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5Z"/>
-                                            </svg>
-                                            <span>{hotel.location}</span>
-                                        </p>
-                                        <div className="booking-card__meta">
-                                            <div>
-                                                <span>Check-in</span>
-                                                <time>{new Date(booking.checkIn).toLocaleDateString()}</time>
+                                <div key={booking._id} className="bg-brandNavyLight border border-brandGold/20 rounded-xl shadow-lg flex flex-col md:flex-row overflow-hidden hover:border-brandGold/50 transition-colors">
+                                    <img src={hotel.image} alt={hotel.name} className="w-full md:w-64 h-48 md:h-auto object-cover" />
+                                    <div className="p-6 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="font-serif text-2xl text-white font-semibold">{hotel.name}</h3>
+                                                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                                                    booking.status === 'confirmed' ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 
+                                                    booking.status === 'held' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' : 
+                                                    'bg-red-500/20 text-red-400 border border-red-500/30'
+                                                }`}>
+                                                    {booking.status}
+                                                </span>
                                             </div>
-                                            <div>
-                                                <span>Check-out</span>
-                                                <time>{new Date(booking.checkOut).toLocaleDateString()}</time>
-                                            </div>
-                                            <div>
-                                                <span>Booked on</span>
-                                                <time>{new Date(booking.createdAt).toLocaleDateString()}</time>
+                                            <p className="text-sm text-brandGold mb-4">📍 {hotel.location}</p>
+                                            
+                                            <div className="grid grid-cols-2 gap-4 text-sm text-gray-300 mb-4">
+                                                <div>
+                                                    <span className="block text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Check-in</span>
+                                                    {new Date(booking.checkIn).toLocaleDateString()}
+                                                </div>
+                                                <div>
+                                                    <span className="block text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Check-out</span>
+                                                    {new Date(booking.checkOut).toLocaleDateString()}
+                                                </div>
                                             </div>
                                         </div>
-                                        <div className="booking-card__price-row">
-                                            <div className="booking-card__price">
-                                                <span>${Math.abs(Number(booking.totalPrice) || 0).toLocaleString()}</span>
-                                                <small>/ Total</small>
+                                        
+                                        <div className="flex justify-between items-center border-t border-brandGold/20 pt-4 mt-4">
+                                            <div className="text-sm text-gray-400">
+                                                Total Paid: <span className="text-xl font-bold text-brandGoldLight">${Math.abs(Number(booking.totalPrice)).toFixed(2)}</span>
                                             </div>
-                                            {hotel._id ? (
-                                                <Link to={`/details/${hotel._id}`} className="booking-card__button">
-                                                    VIEW STAY <span aria-hidden="true">→</span>
-                                                </Link>
-                                            ) : (
-                                                <span className="booking-card__button booking-card__button--disabled">VIEW STAY <span aria-hidden="true">→</span></span>
-                                            )}
+                                            
+                                            <div className="flex gap-3">
+                                                <a 
+                                                    href={`http://localhost:5000/api/bookings/${booking._id}/calendar`}
+                                                    download
+                                                    className="bg-brandGold/20 text-brandGold border border-brandGold/50 px-4 py-2 rounded-md hover:bg-brandGold hover:text-brandNavy transition text-sm font-semibold flex items-center gap-2"
+                                                >
+                                                    📅 Add to Calendar
+                                                </a>
+
+                                                {booking.status === 'confirmed' && booking.hotelId && (
+                                                    <Link 
+                                                        to={`/details/${booking.hotelId._id}#reviews`}
+                                                        className="bg-brandGold text-brandNavy px-4 py-2 rounded-md hover:bg-brandGoldLight transition text-sm font-bold flex items-center gap-2"
+                                                    >
+                                                        ⭐ Leave a Review
+                                                    </Link>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                </article>
+                                </div>
                             );
                         })}
                     </div>

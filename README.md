@@ -97,6 +97,24 @@ Running a separate API server on each laptop will not provide cross-laptop live 
 | `npm run dev` | Start the API with Nodemon |
 | `npm start` | Start the API with Node.js |
 
+### Import hotels for other destinations
+
+The hotel importer can fetch OpenStreetMap hotel listings for any city, then save them to MongoDB so they appear in the existing Hotels page. Configure `MONGO_URI` (or `MONGODB_URI`) in `server/.env`, then run from the `server` directory:
+
+```bash
+node fetchfreeHotels.js "London, United Kingdom" "Tokyo, Japan" "Mumbai, India"
+```
+
+You can also set a comma-separated `HOTEL_DESTINATIONS` value in `server/.env` and run `node fetchfreeHotels.js` with no arguments. If no destinations are supplied, it imports the default Indian cities. Search for cities or towns rather than whole countries. Existing listings are skipped on subsequent imports.
+
+OpenStreetMap hotel listings and search are free and provide hotel directory data only—not room availability or rates. Prices attached to imported sample records are estimates for this demo and are not from OpenStreetMap.
+
+### Free live hotel search
+
+On the Hotels page, enter a city (for example, `Mumbai, India`) and choose **Find free live listings**. GrandStay geocodes the city with Nominatim and searches mapped hotels through Overpass. If Overpass is temporarily unavailable, it falls back to a bounded Nominatim search; fallback results may be incomplete and are labeled in the app. Repeated searches are cached for 15 minutes. OpenStreetMap's public services have usage limits, so this is not unlimited hosting.
+
+Live OpenStreetMap results are directory listings, not bookable offers. Use the regular **Search** button to search saved GrandStay hotels with the existing booking flow.
+
 ## API overview
 
 The API is available at `http://localhost:5000`.
@@ -104,6 +122,7 @@ The API is available at `http://localhost:5000`.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/api/hotels` | List available hotels |
+| `GET` | `/api/hotels/live-search?destination=Mumbai%2C%20India` | Search free OpenStreetMap hotel listings by city |
 | `GET` | `/api/hotels/:id` | Get a hotel by ID |
 | `POST` | `/api/auth/register` | Register a user |
 | `POST` | `/api/auth/login` | Sign in and receive an access token |

@@ -1,16 +1,23 @@
 const express = require('express');
 const router = express.Router();
 const { 
-    createBooking, 
     holdBooking, 
-    confirmBooking, 
-    getMyBookings 
+    getMyBookings,
+    createRazorpayOrder,
+    verifyRazorpayPayment,
+    downloadCalendar
 } = require('../controllers/bookingController');
 const authMiddleware = require('../middleware/authMiddleware');
 
-router.post('/', authMiddleware, createBooking);
+// Standard Booking Routes
 router.post('/hold', authMiddleware, holdBooking);
-router.post('/:id/confirm', authMiddleware, confirmBooking);
 router.get('/my-bookings', authMiddleware, getMyBookings);
+
+// Razorpay Routes
+router.post('/razorpay/order', authMiddleware, createRazorpayOrder);
+router.post('/razorpay/verify', authMiddleware, verifyRazorpayPayment);
+
+// iCal Calendar Route
+router.get('/:id/calendar', downloadCalendar);
 
 module.exports = router;
