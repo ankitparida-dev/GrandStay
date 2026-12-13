@@ -18,7 +18,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-        origin: "http://localhost:5173",
+        origin: "*", // Allow all origins for deployment (you can restrict to your Vercel URL later)
         methods: ["GET", "POST"]
     }
 });
@@ -57,8 +57,19 @@ app.use((req, res, next) => {
 });
 
 // ==========================================
-// 3. HEALTH CHECK ENDPOINT
+// 3. ROOT & HEALTH CHECK ENDPOINTS
 // ==========================================
+// Root Route (Prevents "Cannot GET /")
+app.get('/', (req, res) => {
+    res.json({ 
+        message: "Welcome to the GrandStay API", 
+        status: "Live",
+        version: "1.0.0",
+        endpoints: ["/api/health", "/api/hotels", "/api/events", "/api/auth", "/api/bookings"]
+    });
+});
+
+// Health Check Endpoint
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         status: 'ok',
@@ -76,7 +87,7 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
-const ticketRoutes = require('./routes/ticketroutes'); // <-- Fixed Typo
+const ticketRoutes = require('./routes/ticketroutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/hotels', hotelRoutes);
