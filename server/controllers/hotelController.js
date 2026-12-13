@@ -1,4 +1,24 @@
 const Hotel = require('../models/Hotel');
+const { searchOpenStreetMapHotels } = require('../services/openStreetMapHotelService');
+
+exports.searchLiveHotels = async (req, res) => {
+    try {
+        const result = await searchOpenStreetMapHotels(req.query.destination);
+        res.status(200).json({
+            hotels: result.hotels,
+            city: result.city,
+            country: result.country,
+            totalPages: 1,
+            currentPage: 1,
+            totalHotels: result.hotels.length,
+            isPartial: result.isPartial
+        });
+    } catch (error) {
+        res.status(error.statusCode || 502).json({
+            message: error.message || "Unable to search OpenStreetMap hotel listings"
+        });
+    }
+};
 
 exports.getAllHotels = async (req, res) => {
     try {

@@ -19,7 +19,7 @@ const getStayNights = (checkIn, checkOut) => {
 const Details = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { token } = useContext(AuthContext);
+    const { token, user } = useContext(AuthContext);
     
     const [hotel, setHotel] = useState(null);
     const [dates, setDates] = useState({ checkIn: '', checkOut: '' });
@@ -45,23 +45,33 @@ const Details = () => {
     const [reviewLoading, setReviewLoading] = useState(false);
 
     useEffect(() => {
-        // Fetch Hotel Details
         axios.get(`/api/hotels/${id}`)
             .then(res => { setHotel(res.data); setLoading(false); })
             .catch(err => { console.error(err); setLoading(false); });
 
-        // Fetch Reviews
         axios.get(`/api/reviews/${id}`)
             .then(res => setReviews(res.data))
             .catch(err => console.error(err));
     }, [id]);
 
+    // Scroll to Booking Widget
     useEffect(() => {
         if (!hotel || window.location.hash !== '#booking') return;
         document.getElementById('booking-widget')?.scrollIntoView({
             behavior: 'smooth',
             block: 'center'
         });
+    }, [hotel]);
+
+    // Scroll to Reviews Section
+    useEffect(() => {
+        if (!hotel || window.location.hash !== '#reviews') return;
+        setTimeout(() => {
+            document.getElementById('reviews-section')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }, 100);
     }, [hotel]);
 
     useEffect(() => {
@@ -106,19 +116,57 @@ const Details = () => {
     const handleConfirm = async () => {
         setConfirmLoading(true);
         setBookingError('');
+        
         try {
-            await axios.post(`/api/bookings/${holdData._id}/confirm`, {}, 
+            const { data } = await axios.post('/api/bookings/razorpay/order', 
+                { bookingId: holdData._id },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
-            navigate('/my-bookings');
+
+            const options = {
+                key: data.key_id, 
+                amount: data.amount, 
+                currency: data.currency,
+                name: "GrandStay",
+                description: "Hotel Booking Payment",
+                order_id: data.order_id,
+                handler: async function (response) {
+                    try {
+                        const verifyRes = await axios.post('/api/bookings/razorpay/verify', {
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            bookingId: holdData._id
+                        }, { headers: { Authorization: `Bearer ${token}` } });
+
+                        if (verifyRes.data.success) {
+                            alert("Payment Successful! Booking Confirmed.");
+                            navigate('/my-bookings');
+                        }
+                    } catch (err) {
+                        setBookingError("Payment verification failed.");
+                    }
+                },
+                prefill: {
+                    name: user?.name || "Guest User",
+                    email: user?.email || "guest@example.com",
+                },
+                theme: { color: "#c99e56" }
+            };
+
+            const rzp = new window.Razorpay(options);
+            rzp.on('payment.failed', function (response){
+                setBookingError("Payment failed. Please try again.");
+            });
+            rzp.open();
+
         } catch (err) {
-            setBookingError(err.response?.data?.message || 'Unable to confirm your booking. Please try again.');
+            setBookingError(err.response?.data?.message || 'Unable to initialize payment.');
         } finally {
             setConfirmLoading(false);
         }
     };
 
-    // Review Submit Handler
     const handleReviewSubmit = async (e) => {
         e.preventDefault();
         if (newReview.rating < 1) {
@@ -202,7 +250,7 @@ const Details = () => {
                         )}
                     </section>
 
-                    <section className="hotel-details-reviews">
+                    <section id="reviews-section" className="hotel-details-reviews">
                         <div className="hotel-details-section-heading">
                             <div>
                                 <span className="hotel-details-eyebrow">NOTES FROM OUR GUESTS</span>
@@ -368,7 +416,7 @@ const Details = () => {
                                 disabled={confirmLoading}
                                 className="hotel-booking-submit"
                             >
-                                {confirmLoading ? 'Confirming…' : 'Confirm & pay'}
+                                {confirmLoading ? 'Initiating Payment…' : 'Confirm & pay'}
                             </button>
                             <button
                                 type="button"

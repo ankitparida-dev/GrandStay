@@ -1,8 +1,8 @@
 import { useState, useContext } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'; // <-- IMPORT LINK
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import { GoogleLogin } from '@react-oauth/google'; // <-- IMPORT GOOGLE LOGIN
+import { GoogleLogin } from '@react-oauth/google';
 
 const Auth = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -12,7 +12,6 @@ const Auth = () => {
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    // Standard Email/Password Login & Register
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
@@ -35,26 +34,20 @@ const Auth = () => {
         }
     };
 
-    // NEW: Google Login Success Handler
     const handleGoogleSuccess = async (credentialResponse) => {
         try {
-            // Send the Google credential to your backend
             const res = await axios.post('/api/auth/google', {
                 credential: credentialResponse.credential
             });
-            
-            // Log the user in using your existing context
             login(res.data.user, res.data.token);
             navigate('/');
         } catch (err) {
-            console.error("Google login error:", err);
-            alert("Google Login Failed. Please try again.");
+            alert("Google Login Failed");
         }
     };
 
     return (
         <div className="min-h-screen bg-brandNavy flex items-center justify-center px-4 relative overflow-hidden">
-            {/* Background Glow Effects */}
             <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brandGold/10 rounded-full blur-[100px]"></div>
             <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brandGold/5 rounded-full blur-[100px]"></div>
             
@@ -65,7 +58,7 @@ const Auth = () => {
                 <p className="text-center text-gray-400 mb-8 text-sm">
                     {isLogin ? 'Enter your details to access your account' : 'Create an account to start booking'}
                 </p>
-
+                
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {!isLogin && (
                         <div>
@@ -75,7 +68,7 @@ const Auth = () => {
                                 required 
                                 disabled={isLoading}
                                 onChange={(e) => setFormData({...formData, name: e.target.value})} 
-                                className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold focus:ring-1 focus:ring-brandGold transition-all disabled:opacity-50" 
+                                className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold transition-all disabled:opacity-50" 
                             />
                         </div>
                     )}
@@ -86,7 +79,7 @@ const Auth = () => {
                             required 
                             disabled={isLoading}
                             onChange={(e) => setFormData({...formData, email: e.target.value})} 
-                            className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold focus:ring-1 focus:ring-brandGold transition-all disabled:opacity-50" 
+                            className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold transition-all disabled:opacity-50" 
                         />
                     </div>
                     <div>
@@ -96,10 +89,19 @@ const Auth = () => {
                             required 
                             disabled={isLoading}
                             onChange={(e) => setFormData({...formData, password: e.target.value})} 
-                            className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold focus:ring-1 focus:ring-brandGold transition-all disabled:opacity-50" 
+                            className="w-full bg-brandNavy border border-brandGold/30 text-white p-3 rounded-md focus:outline-none focus:border-brandGold transition-all disabled:opacity-50" 
                         />
                     </div>
 
+                    {/* FORGOT PASSWORD LINK */}
+                    {isLogin && (
+                        <div className="flex justify-end">
+                            <Link to="/forgot-password" className="text-xs text-brandGold hover:underline font-semibold">
+                                Forgot Password?
+                            </Link>
+                        </div>
+                    )}
+                    
                     <button 
                         type="submit" 
                         disabled={isLoading} 
@@ -114,15 +116,10 @@ const Auth = () => {
                     </button>
                 </form>
 
-                {/* ========================================= */}
-                {/* GOOGLE SIGN-IN SECTION                    */}
-                {/* ========================================= */}
                 <div className="mt-8">
                     <div className="relative flex items-center justify-center mb-6">
                         <div className="absolute border-t border-brandGold/20 w-full"></div>
-                        <span className="bg-brandNavyLight px-4 text-xs text-gray-500 uppercase relative z-10">
-                            Or continue with
-                        </span>
+                        <span className="bg-brandNavyLight px-4 text-xs text-gray-500 uppercase relative z-10">Or continue with</span>
                     </div>
                     
                     <div className="flex justify-center">
@@ -135,7 +132,6 @@ const Auth = () => {
                         />
                     </div>
                 </div>
-                {/* ========================================= */}
 
                 <p className="text-center mt-6 text-sm text-gray-400">
                     {isLogin ? "Don't have an account? " : "Already have an account? "}

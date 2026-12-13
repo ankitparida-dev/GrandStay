@@ -4,15 +4,21 @@ const {
     register, 
     login, 
     logout, 
-    googleLogin 
+    googleLogin, 
+    checkEmail,          // <-- IMPORT
+    resetPasswordDirect  // <-- IMPORT
 } = require('../controllers/authController');
 
-// Standard Email/Password Routes
+// Standard Auth Routes
 router.post('/register', register);
 router.post('/login', login);
 router.post('/logout', logout);
 
-// Google OAuth Route
+// Google OAuth
 router.post('/google', googleLogin);
+
+// Forgot Password Routes
+router.post('/check-email', checkEmail);
+router.post('/reset-password-direct', resetPasswordDirect);
 
 module.exports = router;

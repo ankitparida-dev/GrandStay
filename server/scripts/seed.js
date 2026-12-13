@@ -3,7 +3,7 @@ const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']); // <-- FIX FOR DNS ERROR
 
 const mongoose = require('mongoose');
-const Hotel = require('./models/Hotel');
+const Hotel = require('../models/Hotel');
 require('dotenv').config();
 
 const hotels = [

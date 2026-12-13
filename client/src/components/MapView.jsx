@@ -1,9 +1,9 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css'; // IMPORTANT: Import Leaflet CSS
+import 'leaflet/dist/leaflet.css';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
 
-// Fix for default Leaflet marker icons not showing in React
+// Fix for default Leaflet marker icons
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
@@ -25,14 +25,13 @@ const MapView = ({ hotels }) => {
         <div className="h-[600px] w-full rounded-xl overflow-hidden border border-brandGold/20 shadow-2xl z-0 relative">
             <MapContainer center={center} zoom={3} style={{ height: '100%', width: '100%' }}>
                 
-                {/* CARTO Dark Matter Tiles with your API Key */}
+                {/* CARTO Dark Matter Tiles */}
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                     url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_59vs_1_c30b2bf7d8efe3446835f5c8"
                 />
                 
                 {hotels.map((hotel) => {
-                    // Only render markers for hotels that have coordinates
                     if (!hotel.latitude || !hotel.longitude) return null;
                     
                     return (

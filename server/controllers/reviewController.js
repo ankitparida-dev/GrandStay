@@ -5,7 +5,7 @@ const Booking = require('../models/Booking');
 exports.createReview = async (req, res) => {
     try {
         const { hotelId, rating, comment } = req.body;
-        const userId = req.user.id;
+        const userId = req.user.id; // From authMiddleware
 
         // CHECK: Has the user actually stayed at this hotel?
         const hasStayed = await Booking.findOne({
@@ -28,7 +28,11 @@ exports.createReview = async (req, res) => {
         }
 
         const newReview = await Review.create({ userId, hotelId, rating, comment });
-        res.status(201).json({ message: "Review added successfully", review: newReview });
+        
+        // IMPORTANT: Populate the user name BEFORE sending the response back
+        const populatedReview = await Review.findById(newReview._id).populate('userId', 'name');
+        
+        res.status(201).json({ message: "Review added successfully", review: populatedReview });
 
     } catch (error) {
         res.status(500).json({ message: "Error creating review", error: error.message });
@@ -39,7 +43,7 @@ exports.createReview = async (req, res) => {
 exports.getHotelReviews = async (req, res) => {
     try {
         const reviews = await Review.find({ hotelId: req.params.hotelId })
-            .populate('userId', 'name')
+            .populate('userId', 'name') // <-- THIS IS CRUCIAL FOR THE NAME
             .sort({ createdAt: -1 });
 
         res.status(200).json(reviews);

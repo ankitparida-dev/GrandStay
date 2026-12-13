@@ -5,9 +5,7 @@ const { OAuth2Client } = require('google-auth-library');
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-// ==========================================
-// 1. STANDARD REGISTRATION
-// ==========================================
+// 1. Register
 exports.register = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -24,9 +22,7 @@ exports.register = async (req, res) => {
     }
 };
 
-// ==========================================
-// 2. STANDARD LOGIN
-// ==========================================
+// 2. Login
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -44,22 +40,16 @@ exports.login = async (req, res) => {
     }
 };
 
-// ==========================================
-// 3. LOGOUT
-// ==========================================
+// 3. Logout
 exports.logout = (req, res) => {
-    // JWT is stateless, so logout is handled on the frontend by deleting the token
     res.status(200).json({ message: "Logged out successfully" });
 };
 
-// ==========================================
-// 4. GOOGLE OAUTH LOGIN
-// ==========================================
+// 4. Google Login
 exports.googleLogin = async (req, res) => {
     try {
         const { credential } = req.body;
 
-        // 1. Verify the Google Token
         const ticket = await client.verifyIdToken({
             idToken: credential,
             audience: process.env.GOOGLE_CLIENT_ID
@@ -68,11 +58,9 @@ exports.googleLogin = async (req, res) => {
         const payload = ticket.getPayload();
         const { email, name, picture } = payload;
 
-        // 2. Find or Create User
         let user = await User.findOne({ email });
         
         if (!user) {
-            // Create a dummy password since they authenticate via Google
             const salt = await bcrypt.genSalt(10);
             const dummyPassword = await bcrypt.hash("google-oauth-" + Date.now(), salt);
             
@@ -81,11 +69,9 @@ exports.googleLogin = async (req, res) => {
                 email: email,
                 password: dummyPassword,
                 role: 'user',
-                // profilePicture: picture // Uncomment if your User schema has this field
             });
         }
 
-        // 3. Generate your own JWT for session management
         const token = jwt.sign(
             { id: user._id, role: user.role }, 
             process.env.JWT_SECRET, 
@@ -98,7 +84,42 @@ exports.googleLogin = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Google Auth Error:", error);
         res.status(500).json({ message: "Google authentication failed" });
+    }
+};
+
+// 5. Check Email (For Forgot Password)
+exports.checkEmail = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({ message: "No account found with that email." });
+        }
+
+        res.status(200).json({ message: "Email verified. You can now reset your password.", email });
+    } catch (error) {
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// 6. Reset Password Directly (For Forgot Password)
+exports.resetPasswordDirect = async (req, res) => {
+    try {
+        const { email, newPassword } = req.body;
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        await user.save();
+
+        res.status(200).json({ message: "Password reset successfully! You can now log in." });
+    } catch (error) {
+        res.status(500).json({ message: "Error resetting password", error: error.message });
     }
 };

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
-import MapView from '../components/MapView'; // <-- IMPORT MAP
+import MapView from '../components/MapView';
 
 const Hotels = () => {
     const [hotels, setHotels] = useState([]);
@@ -10,26 +10,31 @@ const Hotels = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [search, setSearch] = useState('');
     const [searchInput, setSearchInput] = useState('');
-    
-    // NEW: State for View Toggle
     const [viewMode, setViewMode] = useState('list'); 
 
     useEffect(() => {
         const fetchHotels = async () => {
             setLoading(true);
             try {
-                // If in map view, fetch ALL hotels (limit 100) to show all pins
+                // Fetch 100 hotels for the map, 6 for pagination list
                 const limit = viewMode === 'map' ? 100 : 6;
                 const res = await axios.get(`/api/hotels?page=${page}&limit=${limit}&search=${search}`);
                 setHotels(res.data.hotels);
                 setTotalPages(res.data.totalPages || 1);
                 setLoading(false);
-            } catch (err) { setLoading(false); }
+            } catch (err) { 
+                console.error(err);
+                setLoading(false); 
+            }
         };
         fetchHotels();
-    }, [page, search, viewMode]); // Re-fetch when viewMode changes
+    }, [page, search, viewMode]);
 
-    const handleSearchSubmit = (e) => { e.preventDefault(); setPage(1); setSearch(searchInput); };
+    const handleSearchSubmit = (e) => { 
+        e.preventDefault(); 
+        setPage(1); 
+        setSearch(searchInput); 
+    };
 
     return (
         <div className="bg-brandNavy min-h-screen py-12">
@@ -43,30 +48,24 @@ const Hotels = () => {
                     </div>
                     
                     <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto items-center">
-                        {/* Search Bar */}
                         <form onSubmit={handleSearchSubmit} className="flex w-full md:w-auto gap-2">
                             <input 
                                 type="text" placeholder="Search by city..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
-                                className="discovery-search-input w-full md:w-64"
+                                className="bg-brandNavyLight border border-brandGold/30 text-white rounded-md px-4 py-2 w-full md:w-64 focus:outline-none focus:border-brandGold transition"
                             />
-                            <button type="submit" className="discovery-search-submit">Search</button>
+                            <button type="submit" className="bg-brandGold text-brandNavy px-6 py-2 rounded-md font-bold hover:bg-brandGoldLight transition">Search</button>
                         </form>
 
-                        {/* View Toggle */}
-                        <div className="hotel-view-toggle">
+                        <div className="flex bg-brandNavyLight border border-brandGold/30 rounded-md overflow-hidden">
                             <button 
-                                type="button"
-                                aria-pressed={viewMode === 'list'}
                                 onClick={() => setViewMode('list')}
-                                className={`hotel-view-button ${viewMode === 'list' ? 'is-active' : ''}`}
+                                className={`px-4 py-2 text-sm font-semibold transition ${viewMode === 'list' ? 'bg-brandGold text-brandNavy' : 'text-gray-400 hover:text-white'}`}
                             >
                                 List View
                             </button>
                             <button 
-                                type="button"
-                                aria-pressed={viewMode === 'map'}
                                 onClick={() => setViewMode('map')}
-                                className={`hotel-view-button ${viewMode === 'map' ? 'is-active' : ''}`}
+                                className={`px-4 py-2 text-sm font-semibold transition ${viewMode === 'map' ? 'bg-brandGold text-brandNavy' : 'text-gray-400 hover:text-white'}`}
                             >
                                 Map View
                             </button>
@@ -74,7 +73,6 @@ const Hotels = () => {
                     </div>
                 </div>
 
-                {/* Content Area */}
                 {loading ? (
                     <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-4 border-brandGold"></div></div>
                 ) : hotels.length === 0 ? (
@@ -91,7 +89,6 @@ const Hotels = () => {
                     </>
                 )}
 
-                {/* Pagination (Only show in List View) */}
                 {viewMode === 'list' && totalPages > 1 && (
                     <div className="flex justify-center items-center mt-12 gap-4">
                         <button disabled={page === 1} onClick={() => setPage(page - 1)} className="px-6 py-2 bg-brandNavyLight border border-brandGold/30 rounded-md text-brandGold font-semibold disabled:opacity-50 hover:bg-brandGold/10 transition">&larr; Previous</button>

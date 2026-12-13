@@ -4,12 +4,17 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const axios = require('axios');
 const mongoose = require('mongoose');
-const Hotel = require('./models/Hotel');
+const Hotel = require('../models/Hotel');
 require('dotenv').config();
 
 const RAPIDAPI_KEY = 'b68fed710cmsh43fe276b024ed24p1ca620jsn819ba508334c'; // <-- PASTE YOUR KEY
 
-const CITIES = ['Paris', 'London', 'New York', 'Tokyo'];
+// Add major cities from different continents
+const CITIES = [
+    'Paris', 'London', 'New York', 'Tokyo', 'Dubai', 
+    'Sydney', 'Rome', 'Barcelona', 'Singapore', 'Bangkok',
+    'Cape Town', 'Rio de Janeiro', 'Istanbul', 'Mumbai', 'Toronto'
+];
 
 // Generate future dates (30 days from now) to ensure availability
 const getFutureDate = (daysFromNow) => {

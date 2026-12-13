@@ -1,7 +1,7 @@
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 const mongoose = require('mongoose');
-const Hotel = require('./models/Hotel');
+const Hotel = require('../models/Hotel');
 require('dotenv').config();
 
 const coordinates = [
