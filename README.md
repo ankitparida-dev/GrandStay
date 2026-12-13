@@ -1,155 +1,79 @@
-# GrandStay
+# GrandStay – Hotel & Event Booking Platform
 
-GrandStay is a hotel discovery and booking web application with a polished, responsive interface. Guests can explore stays, search by destination, create an account, and request a reservation. The project includes a React single-page application and an Express API.
+![MERN Stack](https://img.shields.io/badge/Stack-MERN-blue)
+![JWT](https://img.shields.io/badge/Auth-JWT%20%7C%20OAuth2-green)
+![Socket.IO](https://img.shields.io/badge/RealTime-Socket.IO-black)
+![Razorpay](https://img.shields.io/badge/Payments-Razorpay-blue)
+![Deploy](https://img.shields.io/badge/Deploy-Render%20%7C%20Vercel-orange)
 
-## Features
+**GrandStay** is a production-ready, full-stack MERN application built to solve a critical real-world problem: **the double-booking race condition**. Unlike basic CRUD tutorials, this platform handles concurrent bookings using a custom Availability Engine with MongoDB TTL indexes, secure payment processing, and real-time WebSocket communication.
 
-- Browse featured stays and view hotel details.
-- Search hotels by name or destination and filter by nightly price.
-- Create an account and sign in.
-- Submit a booking request for a selected hotel and dates.
-- Navigate between Home, Hotels, Events, About, and Contact sections.
-- Use the responsive navigation and search on mobile and desktop.
-- View sample event listings and contact the event team by email.
+## 🎯 The Engineering Challenge
 
-## Technology
+> *"Two users attempt to book the last available room at the exact same millisecond. How do you prevent both from being charged while only one gets the room?"*
 
-| Area | Technologies |
-| --- | --- |
-| Frontend | React, Vite, React Router, Axios |
-| Styling | Tailwind CSS 4 |
-| Backend | Node.js, Express 5 |
-| Data storage | Local JSON file (`server/data.json`) |
+GrandStay solves this using a **Two-Step Temporary Hold Strategy**:
+1. **The Lock:** When a user clicks "Book," a `held` booking is created with a **MongoDB TTL index** (`holdExpiresAt: +10 mins`).
+2. **The Guard:** The Availability Engine uses `$lt`/`$gt` date-overlap queries to block concurrent bookings.
+3. **The TTL Magic:** If the user abandons checkout, MongoDB automatically deletes the hold, freeing the room—**no cron jobs required**.
 
-## Requirements
+## 🚀 Core Features
 
-- Node.js 20.19+ or 22.12+
-- npm
+### 🔒 Backend & Architecture
+- **Clean Architecture:** Modular Express routing (`controllers`, `routes`, `models`, `middleware`) following the MVC pattern.
+- **Database Design:** MongoDB Atlas with **Mongoose**. Implements `.populate()` for relational data, **Aggregation Pipelines** (`$match`, `$group`) for analytics, and **Compound Indexes** for performance.
+- **Node.js Core Modules:** Utilizes `fs` (logging), `crypto` (ticket generation), and `readline` (interactive Admin CLI).
+- **Production Logging:** **Winston** and **Morgan** generate structured JSON logs to `app.log` for observability. Includes a `/api/health` endpoint for load balancers.
+- **Rate Limiting:** Protects authentication routes from brute-force attacks.
 
-## Getting started
+### 🛡️ Security
+- **JWT Authentication:** Stateless session management using JSON Web Tokens.
+- **Password Hashing:** All passwords are hashed with `bcrypt.js` (salt rounds).
+- **Google OAuth 2.0:** Third-party social login with auto-registration on the backend.
+- **RBAC:** Custom `adminMiddleware` protects sensitive routes. The Admin link is hidden from the UI for non-admins.
 
-Clone the repository and install dependencies for both applications:
+### 💳 Payments & Business Logic
+- **Razorpay Integration:** Complete checkout flow with backend **HMAC SHA256 signature verification** (preventing payment forgery) and USD-to-INR currency conversion.
+- **Dynamic Pricing:** Server-side calculation applies a 20% weekend surcharge.
+- **Verified Reviews:** A user can only review a hotel if they have a `confirmed` booking with a `checkOut` date in the past.
+- **iCal Export:** Generates `.ics` files for users to sync bookings to Google Calendar.
+- **Event Ticketing:** Unique ticket codes generated via Node's `crypto` module.
 
-```bash
-git clone <repository-url>
-cd GrandStay
+### 🎨 Frontend & UI/UX
+- **Premium UI:** Custom **Dark Navy & Gold** theme built with Tailwind CSS, matching the brand logo.
+- **Real-Time Analytics:** **Recharts** visualizes Admin revenue (Bar Chart) and User spending (Donut Chart).
+- **Interactive Map:** **Leaflet.js** + CARTO Dark Matter tiles plot all hotels globally.
+- **Real-Time Notifications:** **Socket.IO** pushes live booking alerts to the Admin Dashboard without a page refresh.
+- **State Management:** React Context API manages authentication state globally.
 
-cd server
-npm install
+## 🛠️ Tech Stack
 
-cd ../client
-npm install
-```
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, Vite, Tailwind CSS, React Router, Context API, Axios |
+| **Backend** | Node.js, Express.js, Socket.IO, Multer |
+| **Database** | MongoDB Atlas, Mongoose ODM (TTL & Compound Indexes) |
+| **Auth** | JWT, bcrypt.js, Google OAuth 2.0 |
+| **Payments** | Razorpay |
+| **Data Viz** | Recharts, Leaflet.js, CARTO |
+| **DevOps** | Winston, Morgan, Postman, Git |
 
-### Start the API
-
-In one terminal:
-
-```bash
-cd server
-npm run dev
-```
-
-The API starts at `http://localhost:5000`. The development server also provides an interactive admin CLI; type `help` in its terminal to see the available commands.
-
-### Start the web app
-
-In a second terminal:
-
-```bash
-cd client
-npm run dev
-```
-
-Open the URL printed by Vite (by default, `http://localhost:5173`). The Vite development server proxies `/api` requests and Socket.IO connections to the API at `http://localhost:5000`.
-
-#### Using two laptops
-
-Run one shared API server so updates and live notifications use the same backend process:
-
-1. On the host laptop, start the API and allow inbound connections to port `5000` on its firewall. Find its LAN IP address (for example, with `ipconfig` on Windows).
-2. On the other laptop, create `client/.env.local` with the host laptop's address:
-
-   ```env
-   VITE_API_PROXY_TARGET=http://192.168.1.10:5000
-   ```
-
-   Replace the example address with the host laptop's actual LAN IP. Restart Vite after changing this file.
-3. Run the frontend on both laptops. The second laptop can run only the frontend; both frontends will send API requests and Socket.IO connections to the host laptop's API.
-
-Running a separate API server on each laptop will not provide cross-laptop live notifications because each Socket.IO server broadcasts only to clients connected to that same server.
-
-## Available scripts
-
-### Client (`client/`)
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Create a production build in `client/dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint |
-
-### Server (`server/`)
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the API with Nodemon |
-| `npm start` | Start the API with Node.js |
-
-### Import hotels for other destinations
-
-The hotel importer can fetch OpenStreetMap hotel listings for any city, then save them to MongoDB so they appear in the existing Hotels page. Configure `MONGO_URI` (or `MONGODB_URI`) in `server/.env`, then run from the `server` directory:
-
-```bash
-node fetchfreeHotels.js "London, United Kingdom" "Tokyo, Japan" "Mumbai, India"
-```
-
-You can also set a comma-separated `HOTEL_DESTINATIONS` value in `server/.env` and run `node fetchfreeHotels.js` with no arguments. If no destinations are supplied, it imports the default Indian cities. Search for cities or towns rather than whole countries. Existing listings are skipped on subsequent imports.
-
-OpenStreetMap hotel listings and search are free and provide hotel directory data only—not room availability or rates. Prices attached to imported sample records are estimates for this demo and are not from OpenStreetMap.
-
-### Free live hotel search
-
-On the Hotels page, enter a city (for example, `Mumbai, India`) and choose **Find free live listings**. GrandStay geocodes the city with Nominatim and searches mapped hotels through Overpass. If Overpass is temporarily unavailable, it falls back to a bounded Nominatim search; fallback results may be incomplete and are labeled in the app. Repeated searches are cached for 15 minutes. OpenStreetMap's public services have usage limits, so this is not unlimited hosting.
-
-Live OpenStreetMap results are directory listings, not bookable offers. Use the regular **Search** button to search saved GrandStay hotels with the existing booking flow.
-
-## API overview
-
-The API is available at `http://localhost:5000`.
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/hotels` | List available hotels |
-| `GET` | `/api/hotels/live-search?destination=Mumbai%2C%20India` | Search free OpenStreetMap hotel listings by city |
-| `GET` | `/api/hotels/:id` | Get a hotel by ID |
-| `POST` | `/api/auth/register` | Register a user |
-| `POST` | `/api/auth/login` | Sign in and receive an access token |
-| `POST` | `/api/auth/logout` | Log out a user |
-| `POST` | `/api/bookings` | Create a booking (requires an access token) |
-
-The booking endpoint expects a JSON body containing `hotelId`, `checkIn`, and `checkOut`. Authenticated requests use the `Authorization: Bearer <token>` header.
-
-## Project structure
+## 📂 Project Structure
 
 ```text
 GrandStay/
-├── client/                 # React and Vite frontend
-│   └── src/
-│       ├── components/     # Shared UI components
-│       ├── context/        # Authentication state
-│       └── pages/          # Home, hotels, details, auth, admin
+├── client/                 # React SPA
+│   ├── src/
+│   │   ├── components/     # Navbar, Toast, MapView, HotelCard
+│   │   ├── context/        # AuthContext (JWT storage)
+│   │   └── pages/          # Home, Hotels, Admin, Auth, MyBookings
+│   └── vercel.json         # Rewrite rules for React Router
+│
 └── server/                 # Express API
-    ├── controllers/        # Request handlers
-    ├── middleware/         # Authentication middleware
-    ├── routes/             # API routes
-    ├── utils/               # JSON storage and utilities
-    └── data.json           # Local application data
-```
-
-## Data and deployment notes
-
-The current backend stores hotel, user, and booking data in `server/data.json`. This file is intended for local development and demonstration; it is not a substitute for a production database. Back up or reset it carefully when working locally.
-
-Before deploying for real users, replace file-based storage with a database, use a dedicated password-hashing algorithm such as Argon2 or bcrypt, secure and expire sessions, validate request data, and configure production CORS and secrets appropriately. Do not commit credentials or environment files.
+    ├── controllers/        # Logic for bookings, auth, admin, events
+    ├── middleware/         # authMiddleware, adminMiddleware, upload
+    ├── models/             # User, Hotel, Booking, Event, Ticket, Review
+    ├── routes/             # Modular API route handlers
+    ├── scripts/            # Seeders & API fetch scripts
+    ├── utils/              # Winston Logger, CLI
+    └── server.js           # App entry point + Socket.IO setup
