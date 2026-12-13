@@ -34,7 +34,6 @@ exports.holdBooking = async (req, res) => {
         const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
         let totalPrice = nights * Number(hotel.price);
 
-        // Weekend surcharge
         const checkInDay = start.getDay();
         if (checkInDay === 5 || checkInDay === 6) totalPrice = totalPrice * 1.20;
         totalPrice = Math.abs(totalPrice);
@@ -51,7 +50,47 @@ exports.holdBooking = async (req, res) => {
     }
 };
 
-// 2. Get My Bookings
+// 2. Confirm Booking (Fallback)
+exports.confirmBooking = async (req, res) => {
+    try {
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) return res.status(404).json({ message: "Booking not found." });
+
+        // Force remove holdExpiresAt
+        booking.status = 'confirmed';
+        booking.holdExpiresAt = undefined;
+        await booking.save();
+
+        // Double safety: Remove field from raw MongoDB
+        await Booking.collection.updateOne(
+            { _id: booking._id },
+            { $unset: { holdExpiresAt: "" } }
+        );
+
+        // Socket.IO Notification
+        try {
+            const populatedBooking = await Booking.findById(booking._id)
+                .populate('hotelId', 'name')
+                .populate('userId', 'name');
+            const io = req.app.get('socketio'); 
+            if (io && populatedBooking) {
+                io.emit('newBooking', {
+                    message: "New Booking Confirmed!",
+                    hotel: populatedBooking.hotelId?.name || "Unknown Hotel",
+                    user: populatedBooking.userId?.name || "A guest",
+                    date: new Date().toLocaleTimeString()
+                });
+                console.log("🔔 Socket event emitted successfully!");
+            }
+        } catch (socketError) { console.error("Socket error:", socketError); }
+
+        res.status(200).json({ message: "Booking confirmed successfully!", booking });
+    } catch (error) {
+        res.status(500).json({ message: "Error confirming booking", error: error.message });
+    }
+};
+
+// 3. Get My Bookings
 exports.getMyBookings = async (req, res) => {
     try {
         const bookings = await Booking.find({ userId: req.user.id })
@@ -63,7 +102,7 @@ exports.getMyBookings = async (req, res) => {
     }
 };
 
-// 3. Create Razorpay Order (With USD to INR Conversion)
+// 4. Create Razorpay Order
 exports.createRazorpayOrder = async (req, res) => {
     try {
         const { bookingId } = req.body;
@@ -71,9 +110,8 @@ exports.createRazorpayOrder = async (req, res) => {
 
         if (!booking) return res.status(404).json({ message: "Booking not found" });
 
-        // CURRENCY CONVERSION: 1 USD ≈ 83 INR
         const exchangeRate = 83; 
-        const amountInINR = Math.round(booking.totalPrice * exchangeRate * 100); // Convert to paise
+        const amountInINR = Math.round(booking.totalPrice * exchangeRate * 100);
 
         const options = {
             amount: amountInINR, 
@@ -94,7 +132,7 @@ exports.createRazorpayOrder = async (req, res) => {
     }
 };
 
-// 4. Verify Razorpay Payment
+// 5. Verify Razorpay Payment
 exports.verifyRazorpayPayment = async (req, res) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature, bookingId } = req.body;
@@ -106,9 +144,21 @@ exports.verifyRazorpayPayment = async (req, res) => {
             .digest("hex");
 
         if (razorpay_signature === expectedSign) {
-            const booking = await Booking.findByIdAndUpdate(bookingId, { status: 'confirmed' }, { new: true });
-            
-            // Socket.IO Notification
+            // STEP 1: Find and update the booking
+            const booking = await Booking.findById(bookingId);
+            if (!booking) return res.status(404).json({ message: "Booking not found" });
+
+            booking.status = 'confirmed';
+            booking.holdExpiresAt = undefined;
+            await booking.save();
+
+            // STEP 2: Force remove the TTL field from MongoDB
+            await Booking.collection.updateOne(
+                { _id: booking._id },
+                { $unset: { holdExpiresAt: "" } }
+            );
+
+            // STEP 3: Send Socket.IO Notification
             try {
                 const populatedBooking = await Booking.findById(bookingId)
                     .populate('hotelId', 'name')
@@ -121,19 +171,21 @@ exports.verifyRazorpayPayment = async (req, res) => {
                         user: populatedBooking.userId?.name || "Guest",
                         date: new Date().toLocaleTimeString()
                     });
+                    console.log("🔔 Payment verified and socket event emitted!");
                 }
-            } catch (err) {}
+            } catch (err) { console.error("Socket Error:", err); }
 
             res.status(200).json({ message: "Payment verified successfully!", success: true, booking });
         } else {
             res.status(400).json({ message: "Invalid payment signature", success: false });
         }
     } catch (error) {
+        console.error("Verification Error:", error);
         res.status(500).json({ message: "Error verifying payment", error: error.message });
     }
 };
 
-// 5. iCal Calendar Download
+// 6. iCal Calendar Download
 exports.downloadCalendar = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id).populate('hotelId');
