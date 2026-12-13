@@ -3423,3 +3423,124 @@ footer[id] {
 .leaflet-popup-tip {
   background-color: var(--surface) !important;
 }
+/* =========================================
+   RESPONSIVE DESIGN (Mobile & Tablet)
+   ========================================= */
+
+/* Tablet (up to 1024px) */
+@media (max-width: 1024px) {
+  .hotels-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  
+  .hotel-details-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+}
+
+/* Mobile (up to 768px) */
+@media (max-width: 768px) {
+  /* Navbar */
+  .site-nav__inner {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  
+  .site-nav__links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 15px;
+    padding: 10px 0;
+    font-size: 12px;
+  }
+  
+  .site-nav__greeting {
+    display: none;
+  }
+
+  /* Home Page */
+  .home-hero {
+    min-height: 500px;
+  }
+  
+  .home-hero h1 {
+    font-size: clamp(40px, 10vw, 60px);
+  }
+  
+  .home-hero__intro {
+    font-size: 14px;
+  }
+
+  /* Search Bar */
+  .home-search__form {
+    grid-template-columns: 1fr !important;
+    gap: 15px !important;
+  }
+
+  /* Grids */
+  .hotels-grid,
+  .home-stays__grid,
+  .home-events__grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Details Page */
+  .hotel-details-layout {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .hotel-booking-card {
+    position: static !important;
+    margin-top: 20px;
+  }
+
+  /* Admin Dashboard */
+  .admin-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Footer */
+  .site-footer__main {
+    grid-template-columns: 1fr !important;
+    gap: 30px;
+    text-align: center;
+  }
+  
+  .site-footer__brand,
+  .site-footer__note {
+    justify-self: center;
+  }
+  
+  .site-footer__bottom {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  /* Tables (Admin) */
+  table {
+    font-size: 12px;
+  }
+  th, td {
+    padding: 8px;
+  }
+}
+
+/* Small Mobile (up to 480px) */
+@media (max-width: 480px) {
+  .home-hero h1 {
+    font-size: 36px;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+  
+  .card-title {
+    font-size: 1.1rem;
+  }
+}

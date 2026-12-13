@@ -19,7 +19,6 @@ const Footer = () => (
                 <h2>YOUR STAY</h2>
                 <Link to="/my-bookings">My bookings</Link>
                 <Link to="/auth">Sign in</Link>
-                <a href="mailto:hello@grandstay.com">Get in touch</a>
             </div>
 
             <div className="site-footer__note">
@@ -33,7 +32,6 @@ const Footer = () => (
 
         <div className="site-footer__bottom">
             <span>© {new Date().getFullYear()} GrandStay. All rights reserved.</span>
-            <a href="mailto:hello@grandstay.com">hello@grandstay.com</a>
             <a href="#top" onClick={event => {
                 event.preventDefault();
                 window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -13,7 +13,7 @@ import MyBookings from './pages/MyBookings';
 import Events from './pages/Events';
 import EventDetails from './pages/EventDetails';
 import MyTickets from './pages/MyTickets';
-import ForgotPassword from './pages/ForgotPassword'; // <-- IMPORT
+import ForgotPassword from './pages/ForgotPassword'; 
 
 function App() {
   return (
@@ -28,7 +28,7 @@ function App() {
               <Route path="/hotels" element={<Hotels />} />
               <Route path="/details/:id" element={<Details />} />
               <Route path="/auth" element={<Auth />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} /> {/* <-- ADD ROUTE */}
+              <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/my-bookings" element={<MyBookings />} />
               <Route path="/events" element={<Events />} />
