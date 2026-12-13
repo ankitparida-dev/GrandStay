@@ -74,6 +74,7 @@ const Details = () => {
         }, 100);
     }, [hotel]);
 
+    // Countdown Timer
     useEffect(() => {
         if (!holdData) return;
         const timer = setInterval(() => {
@@ -118,11 +119,13 @@ const Details = () => {
         setBookingError('');
         
         try {
+            // 1. Create Order
             const { data } = await axios.post('/api/bookings/razorpay/order', 
                 { bookingId: holdData._id },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
+            // 2. Open Razorpay Popup
             const options = {
                 key: data.key_id, 
                 amount: data.amount, 
@@ -131,7 +134,9 @@ const Details = () => {
                 description: "Hotel Booking Payment",
                 order_id: data.order_id,
                 handler: async function (response) {
+                    console.log("Payment Success. Verifying signature...");
                     try {
+                        // 3. Verify Payment
                         const verifyRes = await axios.post('/api/bookings/razorpay/verify', {
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
@@ -139,12 +144,15 @@ const Details = () => {
                             bookingId: holdData._id
                         }, { headers: { Authorization: `Bearer ${token}` } });
 
+                        console.log("Verification Response:", verifyRes.data);
+
                         if (verifyRes.data.success) {
                             alert("Payment Successful! Booking Confirmed.");
                             navigate('/my-bookings');
                         }
                     } catch (err) {
-                        setBookingError("Payment verification failed.");
+                        console.error("Verification failed:", err);
+                        setBookingError("Payment verification failed. Please contact support.");
                     }
                 },
                 prefill: {
@@ -156,6 +164,7 @@ const Details = () => {
 
             const rzp = new window.Razorpay(options);
             rzp.on('payment.failed', function (response){
+                console.error("Payment Failed:", response.error);
                 setBookingError("Payment failed. Please try again.");
             });
             rzp.open();
