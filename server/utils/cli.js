@@ -2,7 +2,6 @@
 const readline = require('readline');
 const fs = require('fs');
 const path = require('path');
-const { readData } = require('./db');
 
 const rl = readline.createInterface({
     input: process.stdin,
@@ -12,7 +11,7 @@ const rl = readline.createInterface({
 const startCLI = () => {
     console.log("\n💻 Admin CLI Initialized. Type 'help' for commands.\n");
     
-    rl.on('line', (input) => {
+    rl.on('line', async (input) => {
         const command = input.trim().toLowerCase();
 
         switch (command) {
@@ -21,14 +20,22 @@ const startCLI = () => {
                 break;
             case 'status':
                 try {
-                    const data = readData();
-                    console.log(`📊 STATUS: ${data.hotels.length} Hotels | ${data.users.length} Users | ${data.bookings.length} Bookings`);
+                    // FIX: Use Mongoose models instead of data.json
+                    const Hotel = require('../models/Hotel');
+                    const User = require('../models/User');
+                    const Booking = require('../models/Booking');
+                    
+                    const [hotels, users, bookings] = await Promise.all([
+                        Hotel.countDocuments(),
+                        User.countDocuments(),
+                        Booking.countDocuments()
+                    ]);
+                    console.log(`📊 STATUS: ${hotels} Hotels | ${users} Users | ${bookings} Bookings`);
                 } catch (err) {
-                    console.log("❌ Error reading database.");
+                    console.log("❌ Error reading database. Make sure MongoDB is connected.");
                 }
                 break;
             case 'clear-logs':
-                // CHANGED: server.log -> server_log.txt
                 const logPath = path.join(__dirname, '../server_log.txt'); 
                 if (fs.existsSync(logPath)) {
                     fs.writeFileSync(logPath, ''); 
