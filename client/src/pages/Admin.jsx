@@ -10,7 +10,7 @@ const Admin = () => {
     const [data, setData] = useState({ bookings: [], stats: { totalRevenue: 0, totalBookings: 0 } });
     const [occupancy, setOccupancy] = useState([]); 
     const [eventStats, setEventStats] = useState({ tickets: [], eventStats: { totalRevenue: 0, totalTickets: 0 } });
-    const [eventOccupancy, setEventOccupancy] = useState([]); // <-- NEW STATE
+    const [eventOccupancy, setEventOccupancy] = useState([]);
     const [loading, setLoading] = useState(true);
     const { user, token } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -22,19 +22,15 @@ const Admin = () => {
 
     const fetchAdminData = async () => {
         try {
-            // 1. Fetch Hotel Stats
             const res = await axios.get('/api/admin/stats', { headers: { Authorization: `Bearer ${token}` } });
             setData(res.data);
 
-            // 2. Fetch Hotel Occupancy
             const occRes = await axios.get('/api/admin/occupancy', { headers: { Authorization: `Bearer ${token}` } });
             setOccupancy(occRes.data);
 
-            // 3. Fetch Event Stats
             const eventRes = await axios.get('/api/admin/event-stats', { headers: { Authorization: `Bearer ${token}` } });
             setEventStats(eventRes.data);
 
-            // 4. Fetch Event Occupancy (For Chart)
             const eventOccRes = await axios.get('/api/admin/event-occupancy', { headers: { Authorization: `Bearer ${token}` } });
             setEventOccupancy(eventOccRes.data);
 
@@ -51,13 +47,30 @@ const Admin = () => {
         fetchAdminData();
     }, [token, user, navigate]);
 
+    // Socket.IO Real-Time Listener
     useEffect(() => {
         if (user?.role !== 'admin') return; 
-        const socket = io("http://localhost:5000"); 
+        
+        const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const socket = io(backendUrl); 
+
+        // Hotel Booking Notification
         socket.on("newBooking", (payload) => {
+            console.log("🔔 Hotel booking notification:", payload);
             setToast({ message: `${payload.hotel} booked by ${payload.user}`, type: 'success' });
             fetchAdminData(); 
         });
+
+        // Event Booking Notification
+        socket.on("newEventBooking", (payload) => {
+            console.log("🔔 Event booking notification:", payload);
+            setToast({ 
+                message: `${payload.quantity} ticket(s) for ${payload.event} booked by ${payload.user}`, 
+                type: 'success' 
+            });
+            fetchAdminData(); 
+        });
+
         return () => socket.disconnect();
     }, [user]); 
 
@@ -163,7 +176,7 @@ const Admin = () => {
                     )}
                 </div>
 
-                {/* EVENT OCCUPANCY CHART (NEW) */}
+                {/* EVENT OCCUPANCY CHART */}
                 <div className="bg-brandNavyLight border border-brandGold/20 p-8 rounded-xl shadow-2xl mb-12">
                     <div className="flex justify-between items-end mb-8 border-b border-brandGold/20 pb-4">
                         <div>

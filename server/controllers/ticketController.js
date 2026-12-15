@@ -9,7 +9,7 @@ const razorpay = new Razorpay({
     key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-// 1. Book Ticket (Fallback - Keep this)
+// 1. Book Ticket (Fallback)
 exports.bookTicket = async (req, res) => {
     try {
         const { eventId, quantity } = req.body;
@@ -62,7 +62,7 @@ exports.createEventOrder = async (req, res) => {
     }
 };
 
-// 3. Verify Event Payment & Create Ticket
+// 3. Verify Event Payment & Trigger Socket
 exports.verifyEventPayment = async (req, res) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature, eventId, quantity, totalPrice } = req.body;
@@ -80,7 +80,32 @@ exports.verifyEventPayment = async (req, res) => {
                 totalPrice,
                 ticketCode
             });
-            
+
+            // ==========================================
+            // SOCKET.IO REAL-TIME NOTIFICATION
+            // ==========================================
+            try {
+                const populatedTicket = await Ticket.findById(newTicket._id)
+                    .populate('eventId', 'name')
+                    .populate('userId', 'name');
+                
+                const io = req.app.get('socketio');
+                
+                if (io && populatedTicket) {
+                    io.emit('newEventBooking', {
+                        message: "New Event Ticket Booked!",
+                        event: populatedTicket.eventId?.name || "Unknown Event",
+                        user: populatedTicket.userId?.name || "A guest",
+                        quantity: populatedTicket.quantity,
+                        date: new Date().toLocaleTimeString()
+                    });
+                    console.log("🔔 Event booking notification sent to Admin!");
+                }
+            } catch (socketErr) {
+                console.error("Socket Error:", socketErr);
+            }
+            // ==========================================
+
             res.status(200).json({ message: "Payment verified!", success: true, ticket: newTicket });
         } else {
             res.status(400).json({ message: "Invalid signature", success: false });
